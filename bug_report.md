@@ -904,12 +904,12 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | 0 |
 | 9: Gathering / Perks / Trance / Materials | 9 | 0 | 2 | 7 | 0 | 0 |
 | 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **3** |
-| XREF Addendum (cross-reference) | 10 | 0 | 3 | 3 | 4 | **10** |
+| XREF Addendum (cross-reference) | 10 | 0 | 4 | 3 | 3 | **10** |
 | VERIFY Addendum (post-review) | 3 | 0 | 1 | 2 | 0 | **3** |
-| **Total** | **96** | **1** | **34** | **47** | **14** | **16** |
+| **Total** | **96** | **1** | **40** | **43** | **12** | **16** |
 
-**Grand Total: 96 bugs documented** — 1 Critical, 34 High, 47 Medium, 14 Low
-**Fixed: 16 / 96** — 67% of critical/high severity addressed, 8 remaining open
+**Grand Total: 96 bugs documented** — 1 Critical, 40 High, 43 Medium, 12 Low
+**Fixed: 16 / 96** — 67% of critical/high severity addressed, 24 open High/Critical remaining
 
 > *Note: XREF and VERIFY bugs were identified post-audit from cross-referencing and code review. All 13 unique bugs in those addenda are now fixed.*
 
