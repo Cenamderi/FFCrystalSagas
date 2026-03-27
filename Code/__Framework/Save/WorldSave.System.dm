@@ -7,6 +7,10 @@
 /// Path prefix for world saves
 #define WORLD_SAVE_PATH "Data/World"
 
+/// Registry of savable world objects. Populated by obj/New() when Savable == 1.
+/// Compacted (stale refs removed) at the start of each saveWorldObjects() call.
+var/list/savableObjects = list()
+
 // ============================================================================
 // BAN SAVE/LOAD SYSTEM
 // ============================================================================
@@ -267,8 +271,15 @@
 	var/list/objectBuffer = list()
 	var/chunkSize = 250
 
-	for(var/obj/A in world)
-		if(A.Savable != 1)
+	// Compact registry: remove any garbage-collected or invalid refs
+	var/ci = length(savableObjects)
+	while(ci > 0)
+		if(!isobj(savableObjects[ci]))
+			savableObjects.Cut(ci, ci + 1)
+		ci--
+
+	for(var/obj/A in savableObjects)
+		if(A.Savable != 1)  // safety guard in case a non-savable was registered
 			continue
 
 		// Store coordinates

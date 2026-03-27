@@ -215,23 +215,24 @@ client
 		// If all save files failed, check for manual backup with user consent
 		var/manualBackupPath = getManualBackupPath()
 		if(fexists(manualBackupPath))
-			var/loadBackup = input(src, "All save files appear corrupted. Attempt to load manual backup? This may result in some progress loss.") as anything in list("Yes", "No")
-			if(loadBackup == "Yes")
-				newMob = loadFromFile(manualBackupPath)
-				if(newMob)
-					if(fileSaveLogs)
-						fileSaveLogs << "Loaded manual backup save file for [key]\n"
-
-					// Switch mob synchronously - it handles post-load init
-					switchMob(src, newMob)
-
-					// Notify listeners AFTER switch is complete
-					if(onPlayerLoaded)
-						onPlayerLoaded.notify()
-					return TRUE
-				else
+			// Prompt asynchronously — does not block other players' login
+			spawn()
+				if(!isClient(src))
+					return
+				var/loadBackup = input(src, "All save files appear corrupted. Attempt to load manual backup? This may result in some progress loss.") as anything in list("Yes", "No")
+				if(loadBackup == "Yes")
+					var/mob/backupMob = loadFromFile(manualBackupPath)
+					if(backupMob)
+						if(fileSaveLogs)
+							fileSaveLogs << "Loaded manual backup save file for [key]\n"
+						switchMob(src, backupMob)
+						if(onPlayerLoaded)
+							onPlayerLoaded.notify()
+						return
 					if(fileSaveLogs)
 						fileSaveLogs << "Failed to load manual backup save file for [key]\n"
+				src << "<font color='red'>Failed to load character data. Please contact an administrator.</font>"
+			return FALSE
 		src << "<font color='red'>Failed to load character data. Please contact an administrator.</font>"
 		return FALSE
 

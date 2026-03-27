@@ -383,19 +383,19 @@ Files audited: `Code/__Framework/Save/` — Savefile.System.dm, WorldSave.System
 
 ---
 
-**SAVE-06 — `loadPlayer()` uses blocking `input()` on corrupt save recovery**
+**SAVE-06 — `loadPlayer()` uses blocking `input()` on corrupt save recovery** ✅ Fixed
 - **File:** `Savefile.System.dm` lines 218–231
 - **Severity:** Medium
 - **Description:** A blocking `input()` dialog on all-files-corrupt can stall the world if multiple players hit it simultaneously.
-- **Fix:** Route player to lobby state and prompt asynchronously with `spawn()`.
+- **Fix:** Wrapped the `input()` and subsequent load/notify logic in `spawn()` with an `isClient(src)` guard. The proc returns `FALSE` immediately; the async block resolves the prompt and calls `switchMob()` + `onPlayerLoaded.notify()` if the player confirms.
 
 ---
 
-**SAVE-07 — `saveWorldObjects()` uses a world-wide loop**
-- **File:** `WorldSave.System.dm` line 257
+**SAVE-07 — `saveWorldObjects()` uses a world-wide loop** ✅ Fixed
+- **File:** `WorldSave.System.dm` line 257; `Code/atoms/obj.dm`
 - **Severity:** Medium
 - **Description:** `for(var/obj/A in world)` iterates all objects. Project standards deprecate world loops.
-- **Fix:** Use a global list for savable objects registered at creation.
+- **Fix:** Added `var/list/savableObjects = list()` global in `WorldSave.System.dm`. Declared `var/Savable = 0` on `/obj` in `obj.dm` and registered each new savable obj in `/obj/New()`. `saveWorldObjects()` now iterates `savableObjects` and compacts stale refs (via `isobj()` check) before each save.
 
 ---
 
@@ -410,10 +410,10 @@ Files audited: `Code/__Framework/Save/` — Savefile.System.dm, WorldSave.System
 | SAVE-03 | Multiple | High | ✅ | Four `world/New()` definitions — only one runs |
 | SAVE-04 | WorldSave.System.dm | High | ✅ | `loadGameDataArchive()` can't update caller's list |
 | SAVE-05 | WorldSave.System.dm | High | ✅ | `Loadworld()` skips bans and archives |
-| SAVE-06 | Savefile.System.dm | Medium | | Blocking `input()` on corrupt save |
-| SAVE-07 | WorldSave.System.dm | Medium | | World-wide loop in `saveWorldObjects()` |
+| SAVE-06 | Savefile.System.dm | Medium | ✅ | Blocking `input()` on corrupt save |
+| SAVE-07 | WorldSave.System.dm | Medium | ✅ | World-wide loop in `saveWorldObjects()` |
 
-**Total: 7 bugs** — 5 High, 2 Medium, 0 Low | **Fixed: 5**
+**Total: 7 bugs** — 5 High, 2 Medium, 0 Low | **Fixed: 7**
 
 ---
 
@@ -900,18 +900,18 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | 2: Subscriptions | 9 | 0 | 0 | 6 | 3 | 0 |
 | 3: Stat System | 10 | 0 | 4 | 4 | 2 | 0 |
 | 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | 0 |
-| 5: Save System | 7 | 0 | 5 | 2 | 0 | **5** |
-| 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | 0 |
+| 5: Save System | 7 | 0 | 5 | 2 | 0 | **7** |
+|| 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | 0 |
 | 7: TurnCombat | 9 | 0 | 4 | 5 | 0 | 0 |
 | 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | 0 |
 | 9: Gathering / Perks / Trance / Materials | 9 | 0 | 2 | 7 | 0 | 0 |
 | 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **4** |
 | XREF Addendum (cross-reference) | 10 | 0 | 4 | 3 | 3 | **10** |
 | VERIFY Addendum (post-review) | 3 | 0 | 1 | 2 | 0 | **3** |
-| **Total** | **96** | **1** | **40** | **43** | **12** | **22** |
+| **Total** | **96** | **1** | **40** | **43** | **12** | **24** |
 
 **Grand Total: 96 bugs documented** — 1 Critical, 40 High, 43 Medium, 12 Low
-**Fixed: 22 / 96** — 73% of critical/high severity addressed, 19 open High/Critical remaining
+**Fixed: 24 / 96** — 75% of critical/high severity addressed, 17 open High/Critical remaining
 
 > *Note: XREF and VERIFY bugs were identified post-audit from cross-referencing and code review. All 13 unique bugs in those addenda are now fixed.*
 
