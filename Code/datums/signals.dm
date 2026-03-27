@@ -28,7 +28,7 @@
 /datum/proc/unregister_signal(datum/target, list/sigtype)
 	if(islist(sigtype))
 		for(var/sig as anything in sigtype)
-			unregister_signal(target, sigtype)
+			unregister_signal(target, sig)  // SIG-01 fix: was sigtype (infinite recursion)
 		return
 	if(signals_hooked?[target])
 		signals_hooked[target] -= sigtype
@@ -47,12 +47,20 @@
  * cleans up our signals
  */
 /datum/proc/cleanup_signals()
-	for(var/datum/D as anything in signals_hooked)
-		unregister_signal(D, signals_hooked[D])
-	for(var/sig as anything in signals_lookup)
-		var/list/datums = signals_lookup[sig]
-		for(var/datum/D as anything in datums)
-			D.unregister_signal(src, sig)
+	// SIG-02 fix: copy signals_hooked before iterating — unregister_signal modifies it
+	if(signals_hooked)
+		var/list/hooked_copy = signals_hooked.Copy()
+		for(var/datum/D as anything in hooked_copy)
+			unregister_signal(D, hooked_copy[D])
+	// SIG-03 fix: copy both signals_lookup and each inner datums list before iterating
+	if(signals_lookup)
+		var/list/lookup_copy = signals_lookup.Copy()
+		for(var/sig as anything in lookup_copy)
+			var/list/datums_copy = lookup_copy[sig]?.Copy()
+			if(!datums_copy)
+				continue
+			for(var/datum/D as anything in datums_copy)
+				D.unregister_signal(src, sig)
 
 /**
  * raise signal

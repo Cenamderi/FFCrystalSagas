@@ -24,7 +24,13 @@ StatSingle
 		..()
 		value = _value
 		valueEmitter = EventEmitter()
-	
+
+	// STAT-06 fix: valueEmitter is tmp so it isn't serialized, but savefile >> object skips New().
+	// Read() reinitializes it so setValue/addValue/removeValue don't null-crash after load.
+	Read(savefile/sav)
+		..(sav)
+		valueEmitter = EventEmitter()
+
 	proc
 		addValue(addition)
 			if(!isTruthyNumber(addition))

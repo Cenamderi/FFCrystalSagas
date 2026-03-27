@@ -16,6 +16,8 @@ Timer
 		time(ticks)
 			timeEnd = world.time + ticks
 			sleep(ticks * world.tick_lag)
+			// SUB-07 fix: datum may have been GC'd during sleep
+			if(!src) return FALSE
 			if(canceled) return FALSE
 			for(var/Callback/cb in listeners)
 				cb.invoke()

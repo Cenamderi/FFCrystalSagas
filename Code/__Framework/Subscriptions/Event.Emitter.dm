@@ -56,7 +56,10 @@ EventEmitter
 			spawn()
 				for(var/Callback/callback in listeners)
 					// this spawn is so the callbacks are invoked async, or concurrently
-					spawn() callback.invoke(arglist(args))
+					// SUB-03 fix: guard against callback being cancelled/cleared between loop capture and spawn fire
+					spawn()
+						if(isCallback(callback))
+							callback.invoke(arglist(args))
 
 proc
 	EventEmitter()

@@ -64,6 +64,6 @@ datum
 		
 		getContainer(name)
 			if(!hasContainer(name))
-				return FALSE
+				return null  // CON-01 fix: was FALSE (0); callers doing container.add() would crash on 0
 			return containers[name]
 			

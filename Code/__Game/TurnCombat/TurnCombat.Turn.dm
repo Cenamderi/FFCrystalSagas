@@ -117,7 +117,9 @@
 	// Signal turn end
 	if(battle)
 		battle.onTurnEnded.notify(battle, combatant)
-		battle.advanceToNextTurn()
+		// TC-01 fix: advanceToNextTurn() calls del(currentTurn) which is *us*.
+		// Defer by one tick so this proc fully unwinds before the datum is deleted.
+		spawn(1) battle.advanceToNextTurn()
 
 //? ============================================
 //? ACTION SUBMISSION
