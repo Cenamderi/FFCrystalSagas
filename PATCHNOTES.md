@@ -4,6 +4,45 @@
 
 ---
 
+## Patch 5 — 2026-03-27
+
+### Build Infrastructure
+
+**Compile fix — 7 missing material files created**
+- **Files:** `Code/__Game/Materials/` (new files)
+- Seven files referenced in `RoleplayProject.dme` did not exist on disk, preventing the project from compiling: `Material.Cloth.dm`, `Material.CraftTags.dm`, `Material.Leather.dm`, `Material.Monster.dm`, `Material.Ore.Elemental.dm`, `Material.Admin.dm`, `Material.Wood.dm`.
+- Created all seven with full type hierarchies and crafting tag definitions.
+
+**Compile fix — `/datum/craft_tag` was never defined**
+- **Files:** `Code/__Game/Materials/Material.CraftTags.dm`, `Code/__Game/Crafting/Crafting.TagAggregator.dm`
+- `Crafting.Execution.dm` and `Equipment.Factory.dm` both referenced `/datum/craft_tag` (vars `tagId`, `value`, `displayName`, proc `getDescription()`) but the datum was never declared, causing 30+ errors.
+- Created `/datum/craft_tag` in `Material.CraftTags.dm`. Updated `addCraftTag()` to store datums instead of strings. Updated `Crafting.TagAggregator.dm` to iterate datums.
+
+**Compile fix — `qualityTier` undeclared on `obj/item/material`**
+- **File:** `Code/__Game/Materials/Material.dm`
+- `qualityTier` was assigned on every material subtype but never declared as a var on the base type.
+- Added `var/qualityTier = 1` to `obj/item/material`.
+
+**Build result:** 0 errors, 0 warnings (DM compiler 516.1680)
+
+---
+
+## Patch 4 — 2026-03-27
+
+### Save System
+
+**SAVE-06 — Blocking `input()` on corrupt save froze all simultaneous logins**
+- **File:** `Code/__Framework/Save/Savefile.System.dm`
+- When all of a player's save files were corrupt and a manual backup existed, `loadPlayer()` called `input()` synchronously. Every other player trying to load at the same time was blocked until the dialog resolved.
+- Fixed: wrapped the `input()` dialog and subsequent `loadFromFile()` / `switchMob()` / `onPlayerLoaded.notify()` chain in `spawn()` with an `isClient(src)` disconnect guard. `loadPlayer()` now returns `FALSE` immediately; the async block handles the full recovery.
+
+**SAVE-07 — `saveWorldObjects()` used a deprecated world loop**
+- **Files:** `Code/__Framework/Save/WorldSave.System.dm`, `Code/atoms/obj.dm`
+- `for(var/obj/A in world)` iterated every object in the game to find savable ones, violating project standards against world loops and potentially slowing saves as object counts grew.
+- Fixed: added `var/list/savableObjects = list()` global in `WorldSave.System.dm`. Declared `var/Savable = 0` on `/obj` in `obj.dm` and register each new savable object in `/obj/New()`. `saveWorldObjects()` now iterates the pre-built list and compacts stale GC refs (`isobj()` check) before each save pass.
+
+---
+
 ## Patch 3 — 2026-03-27
 
 ### Critical Infrastructure
@@ -140,4 +179,5 @@
 ---
 
 **Total bugs documented:** 96 (83 original + 10 XREF + 3 newly identified)
-**Total bugs fixed this branch:** 22
+**Total bugs fixed this branch:** 24
+**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 5)
