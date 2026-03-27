@@ -653,9 +653,9 @@ mob
 							row++
 							winset(usr, "solvedreports", "current-cell=1,[row]")
 							src<<output(r,"solvedreports")
-							winset(usr, "solvedreports", "current-cell=2,[row2]")
+							winset(usr, "solvedreports", "current-cell=2,[row]")
 							src<<output(r.solvedby,"solvedreports")
-							winset(usr, "solvedreports", "current-cell=3,[row2]")
+							winset(usr, "solvedreports", "current-cell=3,[row]")
 							src<<output(r.solvedate,"solvedreports")
 						if(!r.solved)
 							row2++

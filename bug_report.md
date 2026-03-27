@@ -999,8 +999,38 @@ The following bugs were identified by cross-referencing the `crystal-sagas` bug 
 - **File:** `Code/Administration.dm` lines 84–87
 - **Severity:** Medium
 - **Description:** Solved reports output column 1 via `row` (correctly incremented) but columns 2 (`solvedby`) and 3 (`solvedate`) both use `row2`. `row2` is only incremented in the unsolved block, so it stays at 0 for all solved entries. Every solved report's solver and solve-date are written to row 0, overwriting each other.
-- **Fix:** Change `[row2]` to `[row]` for columns 2 and 3 in the solved block.
-- **Status:** ⚠️ **Not yet fixed** — identified but not included in `9a68db0`.
+- **Fix:** Change `[row2]` to `[row]` for columns 2 and 3 in the solved block. ✅ Fixed.
+
+---
+
+## Addendum — Post-Review Verification Findings
+**Date:** March 27, 2026 | Source: manual code review of commit `9a68db0`
+
+Three bugs identified during verification of the previous fix commit that were either missed or not fully applied.
+
+---
+
+**VERIFY-01 — Shoptable partial purchase item quantity dupe still present after XREF-06 fix**
+- **File:** `Code/Playershops.dm` lines 221–223
+- **Severity:** High
+- **Description:** XREF-06 was correctly fixed in `Gathering.dm` (Moogle shop) but the regular shoptable in `Playershops.dm` retained the original bug. After `choice.amount -= numba`, `copyatom(choice)` copied the post-decrement amount. A buyer purchasing 3 from a stack of 10 received 7 items (the remaining stock quantity) instead of 3.
+- **Fix:** Copy made before decrement; `no.amount = numba` set explicitly. ✅ Fixed.
+
+---
+
+**VERIFY-02 — Remove Stock null crash not applied in either shop file**
+- **Files:** `Code/Gathering.dm` line 131; `Code/Playershops.dm` line 141
+- **Severity:** Medium
+- **Description:** XREF-07 was claimed fixed in `9a68db0` but neither file received the `if(!choice) return` null guard. Cancelling the Remove Stock dialog still crashed on `choice.craftingmaterialtrue` access.
+- **Fix:** `if(!choice) return` added to both files. ✅ Fixed.
+
+---
+
+**VERIFY-03 — Admin report `row2` counter bug (XREF-10) confirmed and fixed**
+- **File:** `Code/Administration.dm` lines 84–87
+- **Severity:** Medium
+- **Description:** See XREF-10 above. Confirmed during code review and fixed in the same pass.
+- **Fix:** `[row2]` → `[row]` for columns 2 and 3 in the solved block. ✅ Fixed.
 
 ---
 

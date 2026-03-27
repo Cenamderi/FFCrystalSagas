@@ -137,7 +137,9 @@ obj/playershops
 						var/list/choicelist=new
 						for(var/obj/item/o in src.contents)
 							choicelist+=o
-						var/obj/item/choice=input("Choose an ian item to reacquire.") as null|anything in choicelist
+						var/obj/item/choice=input("Choose an item to reacquire.") as null|anything in choicelist
+						if(!choice)
+							return
 						if(choice.craftingmaterialtrue==1)
 							for(var/obj/item/p in usr.contents)
 								if(choice.name==p.name)
@@ -218,8 +220,9 @@ obj/playershops
 													p.amount+=numba
 													choice.amount-=numba
 										else
+											var/obj/item/no=copyatom(choice) // copy before decrement
+											no.amount=numba // buyer receives exactly what they paid for
 											choice.amount-=numba
-											var/obj/item/no=copyatom(choice)
 											usr.contents+=no
 									else if(numba==choice.amount)
 										if(choice.craftingmaterialtrue==1)
