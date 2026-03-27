@@ -65,7 +65,7 @@ obj/playershops
 						return
 
 			else
-				alert(usr,"[shopname] currently owned by ")
+				alert(usr,"[shopname] is currently owned by [shopowner].")
 
 	signplaceholder
 

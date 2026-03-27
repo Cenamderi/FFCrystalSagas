@@ -1,0 +1,6 @@
+# Discord Webhook Configuration
+# Copy this file to discord_webhook.txt and paste your webhook URL below.
+# discord_webhook.txt is excluded from git to prevent token exposure.
+#
+# Paste URL on the line below:
+https://discord.com/api/webhooks/YOUR_ID/YOUR_TOKEN

@@ -68,7 +68,7 @@ obj
 							if("No")
 								return
 			Click()
-				var/moogleadjust=1.2
+				var/moogleadjust=1.0 // keep <=1.0 to prevent Gil creation
 				var/list/itemlist=new
 				if(src.shopowner==usr.key)
 					switch(input("What do you wish to do to your shop?") as anything in list("View Stock","Add Item","Remove Stock","Set Display","Remove Money","Cancel"))
@@ -153,7 +153,7 @@ obj
 							src.overlays+=choice.icon
 						if("Remove Money")
 							usr.addMoney(src.storedmon)
-							viewBroadcast(src, "[usr.name] collects [storedmon] from the shoptable", "ic")
+							viewBroadcast(src, "[usr.name] collects [src.storedmon] from the shoptable", "ic")
 							src.storedmon=0
 						if("Cancel")
 							return
@@ -211,8 +211,9 @@ obj
 														p.amount+=numba
 														choice.amount-=numba
 											else
-												choice.amount-=numba
 												var/obj/item/no=copyatom(choice)
+												no.amount=numba
+												choice.amount-=numba
 												usr.contents+=no
 										else if(numba==choice.amount)
 											if(choice.craftingmaterialtrue==1)

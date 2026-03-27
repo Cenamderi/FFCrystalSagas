@@ -155,7 +155,7 @@ mob
 				else
 					worldBroadcast("<font color=#ff3300><font size=3>[m]</font>", "ic")
 					if(usr.tempeventmin)
-						AuditLog(text)
+						AuditLog(m)
 			Reboot()
 				set category="Admin"
 				worldBroadcast("<font color=silver>Server Information: [usr.key] is rebooting the world in 15 seconds", "ic")
@@ -170,7 +170,7 @@ mob
 					row++
 					src<<output(o,"anpc:1,[row]")
 			CreateFastTravel()
-				if(adminlv>1)
+				if(adminlv<2)
 					return
 				switch(alert(usr,"Do you want to create a pilot? Or Destination?",,"Pilot","Destination"))
 					if("Pilot")

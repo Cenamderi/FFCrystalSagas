@@ -12,16 +12,6 @@ mob
 		turndown()
 			set hidden=1
 			usr.dir=SOUTH
-		testobj()
-			var/obj/o=new
-			o.icon='Icons/Blank.dmi'
-			o.screen_loc="2,14"
-			usr.client.screen+=o
-		testperks()
-			var/count
-			for(var/obj/perk/p in perklist)
-				count++
-			world<<output("[count]","output1")
 		SaveSelf()
 			if(usr.client)
 				usr.client.savePlayer()
@@ -45,7 +35,11 @@ mob
 				a.contents+=r
 			chatTo(usr, "Your report has been submitted. Please be patient while an admin fixes your problem. If you don't receive a response in a timely manner, please submit a ticket on our discord channel.", "ooc")
 			var/text="[usr.key] has submitted a report. @Administrator"
-			client.HttpPost("https://discord.com/api/webhooks/812746179644620840/TQZH7noDnk2L_SZhwe2NajRXPC2ciAegmR2f-fchql96-A1anIfZZ4rcW3NFqgKW2c9T",list(content=text))
+			// Webhook URL loaded from Config/discord_webhook.txt — never hardcode secrets
+			if(fexists("Config/discord_webhook.txt"))
+				var/webhook_url = replacetext(file2text("Config/discord_webhook.txt"),"\n","")
+				if(webhook_url)
+					client.HttpPost(webhook_url, list(content=text))
 		OpenAdminPanel()
 			if(usr.adminlv>0)
 				winset(usr,"AdminPanel","is-visible=true")

@@ -8,17 +8,17 @@ obj
 			for(var/obj/Destinationflag/D in world)
 				destinations+=D
 			var/obj/Destinationflag/place = input("Aye, where you wishing to go?") as null|anything in destinations
+			if(place==null)
+				return
 			if(!usr.canAfford(place.travelprice))
 				alert(usr,"You don't have enough Gil!")
 				return
-			if(place==null)
-				return
 			var/turf/dest_turf = get_turf(place)
 			if(!dest_turf)
-				alert(usr, "no destination turf found; THIS IS A BUG. Please report this: [place.name]")
-				CRASH("couldn't find dest turf for fast travel")
+				alert(usr, "This destination is currently unavailable. Please report this to an admin: [place.name]")
+				return
+			usr.spendMoney(place.travelprice) // deduct before moving
 			usr.force_move(dest_turf)
-			usr.spendMoney(place.travelprice)
 
 	Destinationflag
 		var/travelprice

@@ -48,3 +48,6 @@ CODE_REVIEW.html
 Documentation/CODE_REVIEW.md
 BUG_REPORT.html
 make_bug_report.py
+
+## Secrets - never commit webhook URLs or credentials
+/Config/discord_webhook.txt
