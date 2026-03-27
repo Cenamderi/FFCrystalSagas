@@ -30,6 +30,8 @@ obj/item/material
 	maxStack = MATERIAL_DEFAULT_STACK_SIZE
 
 	// ===== UNIFIED MATERIAL METADATA =====
+	/// Quality tier for display and recipe matching (1 = common, 5 = legendary)
+	var/qualityTier = 1
 	/// Material category for crafting/filtering (e.g., "ore", "herb", "synthesis")
 	var/materialCategory = ""
 	/// Material tier for equipment crafting (1=Bronze through 6=Orichalcum)

@@ -40,17 +40,10 @@
 	if(!mat || !mat.craftTags)
 		return
 
-	for(var/tagEntry in mat.craftTags)
-		// Parse tag entry - format is "tagId:value" or just "tagId" (value=1)
-		var/tagId = tagEntry
-		var/tagValue = 1
-
-		if(findtext(tagEntry, ":"))
-			var/list/parts = splittext(tagEntry, ":")
-			tagId = parts[1]
-			tagValue = text2num(parts[2]) || 1
-
-		// Add to pool
+	// craftTags is a list of /datum/craft_tag datums
+	for(var/datum/craft_tag/tag in mat.craftTags)
+		var/tagId    = tag.tagId
+		var/tagValue = tag.value || 1
 		if(!tagPool[tagId])
 			tagPool[tagId] = 0
 		tagPool[tagId] += tagValue

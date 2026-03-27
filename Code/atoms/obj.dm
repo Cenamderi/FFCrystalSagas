@@ -8,8 +8,7 @@
 	var/static/obj_id_next = 0
 	/// realtime used as a mutator for GUID-like behavior
 	var/static/obj_guid_mutator = "[num2text(world.realtime, 999)]"
-	/// Set to 1 on subtypes that should be persisted by saveWorldObjects()
-	var/Savable = 0
+	// Savable is declared in Code/Administration.dm on /obj — see var/Savable = 0 there.
 
 /obj/New(loc)
 	// generate tag if using tags
