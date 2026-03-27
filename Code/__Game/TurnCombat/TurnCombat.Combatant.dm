@@ -183,10 +183,17 @@
 //? STATUS EFFECTS
 //? ============================================
 
-/// Check if combatant has a specific status effect by name
+/// Check if combatant has a specific status effect by name (legacy string check)
 /datum/TurnCombatant/proc/hasStatusEffect(var/effectName) as num
 	for(var/datum/TurnStatusEffect/effect in statusEffects)
 		if(effect.name == effectName)
+			return TRUE
+	return FALSE
+
+/// TC-05 fix: type-path based lookup — rename-safe and avoids fragile string literals
+/datum/TurnCombatant/proc/hasStatusEffectOfType(var/statusPath) as num
+	for(var/datum/TurnStatusEffect/effect in statusEffects)
+		if(istype(effect, statusPath))
 			return TRUE
 	return FALSE
 
@@ -262,7 +269,9 @@
 		baseAC = owner.armorClass.currentValue?.value || 10
 	effectiveAC = baseAC
 	effectiveTouchAC = 10 + dexMod
-	effectiveFlatFootedAC = baseAC - dexMod
+	// TC-07 fix: was baseAC - dexMod. baseAC doesn't include DEX (it's the armor value)
+	// so subtracting DEX again double-penalises. Flat-footed = no DEX = just baseAC.
+	effectiveFlatFootedAC = baseAC
 
 	// Apply status effect modifiers
 	for(var/datum/TurnStatusEffect/effect in statusEffects)

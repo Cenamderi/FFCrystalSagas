@@ -244,7 +244,11 @@
 
 	// Use basic melee attack
 	var/datum/TurnAction/MeleeAttack/attack = new()
-	attack.baseDamage = 5  // TODO: Get from mob's equipped weapon
+	// TC-06 fix: read baseDamage from mob's physical attack stat instead of hardcoded 5
+	var/aiBaseDmg = 5  // fallback
+	if(combatant.owner?.physicalAttack)
+		aiBaseDmg = max(1, combatant.owner.physicalAttack.currentValue?.value || 1)
+	attack.baseDamage = aiBaseDmg
 
 	if(attack.canUse(combatant))
 		submitAction(attack, list(target))

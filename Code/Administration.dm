@@ -461,6 +461,10 @@ mob
 						return
 					else
 						dude.loc = null
+						// ADMIN-04 fix: terminate the client so the booted player
+						// can't continue chatting or interacting after removal from the map.
+						if(dude.client)
+							dude.client.Del()
 						var/text = "[usr.key] booted ([dude.key][dude.name])"
 						Adminlog(text)
 			Viewcontents(atom/target in world)

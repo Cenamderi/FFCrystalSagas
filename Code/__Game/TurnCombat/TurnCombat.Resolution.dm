@@ -287,10 +287,16 @@
 	if(!isElementalDamage(damageType))
 		return list("damage" = damage, "modifier" = 1.0, "absorbed" = FALSE)
 
-	// TODO: Check defender's elemental resistances/weaknesses
-	// This will hook into the mob's elemental affinity system
-	// For now, return unmodified
-	// Future: defender.owner.elementalResistance[damageType] etc.
+	// TC-08 fix: check defender's elementalResistance list if present.
+	// The list stores modifier values: 1.5=weak, 0.5=resist, 0=immune, -1=absorb.
+	// Defaults to 1.0 (neutral) when no resistance data is set.
+	if(defender?.owner && islist(defender.owner.vars["elementalResistance"]))
+		var/list/resistances = defender.owner.vars["elementalResistance"]
+		if(!isnull(resistances[damageType]))
+			modifier = resistances[damageType]
+			if(modifier < 0)  // absorb
+				isAbsorbed = TRUE
+				modifier = abs(modifier)
 
 	var/finalDamage = round(damage * modifier)
 

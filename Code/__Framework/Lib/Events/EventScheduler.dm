@@ -115,6 +115,9 @@ EventScheduler
 				
 			var/ticksKey = num2text(ticks)
 			var/__Trigger/T = new(E, src.__tick, ticks, priority)
+			// UI-03 fix: don't store a broken trigger if validation failed in New()
+			if(!T || !T.__isValid)
+				return FALSE
 			
 			var/list/eventList = src.__scheduled_events[ticksKey]
 			if(eventList)
@@ -327,14 +330,17 @@ __Trigger
 		__inserted_tick = 0
 		__priority = 0
 		__scheduled_time = 0
+		// UI-03 fix: validity flag — callers check this before storing the trigger
+		__isValid = FALSE
 		
 	New(var/Event/E, var/insertTime as num, var/ticks as num, var/priority = 0)
 		if(!isEvent(E) || !isnum(insertTime) || !isnum(ticks))
-			return
+			return  // __isValid stays FALSE
 		src.__event = E
 		src.__inserted_tick = insertTime
 		src.__scheduled_time = insertTime + ticks
 		src.__priority = priority
+		src.__isValid = TRUE
 
 /**
  * Global event scheduler for general use in the system - optimized for performance

@@ -88,13 +88,18 @@ Pool
 		It starts from the front and removes objects until it finds one that is not expired.
 		*/
 		cleanup()
-			while(objects.len && isTruthyNumber(cleanupInterval))
-				var/atom/movable/object = objects[1]
+			// POOL-03 fix: was while+break stopping at first non-expired; stale deeper
+			// entries were never pruned. Now iterates the full list.
+			if(!isTruthyNumber(cleanupInterval))
+				return
+			var/i = 1
+			while(i <= length(objects))
+				var/atom/movable/object = objects[i]
 				if(world.time - object.lastUsed > cleanupInterval)
-					objects.Cut(1)
+					objects.Cut(i, i + 1)
 					object.relocateToNull()
 				else
-					break
+					i++
 
 proc/isPool(Pool/pool)
 	return isType(pool, /Pool)

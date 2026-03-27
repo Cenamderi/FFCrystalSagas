@@ -35,27 +35,33 @@ Cooldown
 		operator+(b) // in ticks
 			return timeEnd + b
 		
+		// SUB-06 fix: arithmetic operators now sync duration with timeEnd.
+		// Previously only timeEnd was updated, so refire() used stale duration.
 		operator+=(b) // in ticks
-			timeEnd = timeEnd + b
+			timeEnd += b
+			duration += b
 		
 		operator-(b) // in ticks
 			return timeEnd - b
 		
 		operator-=(b) // in ticks
-			timeEnd = timeEnd - b
+			timeEnd -= b
+			duration -= b
 		
 		operator*(b) // in ticks
 			return timeEnd * b
 		
 		operator*=(b) // in ticks
-			timeEnd = timeEnd * b
+			timeEnd *= b
+			duration *= b
 		
 		operator/(b) // in ticks
 			return timeEnd / b
 		
 		operator/=(b) // in ticks
 			if(b == 0) return
-			timeEnd = timeEnd / b
+			timeEnd /= b
+			duration /= b
 
 proc
 	Cooldown(seconds, minutes)

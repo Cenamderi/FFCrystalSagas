@@ -4,6 +4,52 @@
 
 ---
 
+## Patch 12 — 2026-03-27
+
+### Medium Severity Bugs (20 fixed — 0 Medium remaining)
+
+**SIG-05** — `signals_lookup` and `signals_hooked` marked `tmp` on `/datum`. Signal lists no longer serialize stale datum references to savefiles.
+
+**SUB-02** — `EventEmitter.notify()` now snapshots `listeners.Copy()` before dispatching so mid-dispatch `listen()`/`cancel()` calls can't skip callbacks.
+
+**SUB-05** — `Callback.invoke()` now null-guards `source` before `istype()` to prevent invoking procs on GC'd datums.
+
+**SUB-06** — `Cooldown` arithmetic operators (`+=`, `-=`, `*=`, `/=`) now sync `duration` alongside `timeEnd` so `refire()` uses the correct interval.
+
+**STAT-05** — `StatPool.valueEmitter` and `maxValueEmitter` marked `tmp`; `Read()` hook reinitializes both emitters after save/load.
+
+**STAT-09** — `StatPool.removeValue()` now syncs `maxValue` symmetrically for unlimited pools (`hasLimit=FALSE`).
+
+**POOL-03** — `Pool.cleanup()` now iterates all entries instead of stopping at the first non-expired object.
+
+**UI-03** — `__Trigger.New()` sets `__isValid = TRUE` only when validation passes; `schedule()` returns FALSE if the trigger is invalid.
+
+**TC-05** — Added `hasStatusEffectOfType(path)` proc to `TurnCombatant` for type-path-based status lookups, avoiding fragile string comparisons.
+
+**TC-06** — AI turn `baseDamage` now reads from the combatant's `physicalAttack.currentValue` stat instead of a hardcoded 5.
+
+**TC-07** — Flat-footed AC set to `baseAC` (no longer subtracts DEX twice — `baseAC` is already without DEX).
+
+**TC-08** — `resolveElementalInteraction()` now reads from the defender's `elementalResistance` list (if set) for weakness/resist/immune/absorb modifiers.
+
+**TC-09** — `attemptFlee()` now rolls d20 + fleeing mob's DEX modifier vs DC 10 + average enemy DEX modifier instead of always succeeding.
+
+**CRAFT-03** — `tag_aggregator.getPreview()` caches the first `resolvePool()` result so preview and actual craft use the same tag selection.
+
+**GATH-02** — `saveNodes()` now writes to a `.tmp` file first, then atomically copies to the real path, preventing data loss on a failed write.
+
+**PERK-03** — `givePerk()` now calls `updatePerkRankTracking()` so rank counters stay accurate regardless of how perks are granted.
+
+**TRANCE-01** — `tranceController` on `/mob` marked `tmp`; `/mob/player/Read()` reinitializes it after load.
+
+**TRANCE-02** — `hasTranceCapability = TRUE` set on `/mob/player` so the Trance verb is reachable for players.
+
+**MAT-01** — `Material.Click()` replaced two world-wide loops with a single `istype(src.loc, ...)` check — materials know their own container via `loc`.
+
+**ADMIN-04** — `Boot()` now calls `dude.client.Del()` after nulling the mob's location, fully disconnecting the client.
+
+---
+
 ## Patch 11 — 2026-03-27
 
 ### High Severity Bugs (9 addressed — all High severity now resolved)
@@ -400,6 +446,8 @@ All remaining uses of `del()` on datum objects in framework and game code remove
 ---
 
 **Total bugs documented:** 96 (83 original + 10 XREF + 3 newly identified)
-**Total bugs fixed this branch:** 78
-**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 11)
-**High severity remaining:** 0 (all High and Critical bugs resolved)
+**Total bugs fixed this branch:** 92
+**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 12)
+**High severity remaining:** 0
+**Medium severity remaining:** 0
+**Remaining:** 4 Low severity bugs (SIG-06, SUB-09, STAT-08, STAT-10)

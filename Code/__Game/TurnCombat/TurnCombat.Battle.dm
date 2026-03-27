@@ -330,9 +330,31 @@
 /datum/TurnBattle/proc/attemptFlee()
 	if(state != BATTLE_STATE_ACTIVE)
 		return
-	// TODO: Flee check (DEX vs enemy perception, etc.)
-	// For now, always succeed
-	endBattle(BATTLE_OUTCOME_FLED)
+
+	// TC-09 fix: DEX check vs the average enemy DEX
+	// Fleeing combatant is the first active player; compare their DEX vs enemies.
+	var/datum/TurnCombatant/fleer = null
+	for(var/datum/TurnCombatant/c in combatants)
+		if(c.team == COMBAT_TEAM_PLAYER && c.isActive)
+			fleer = c
+			break
+
+	var/fleeRoll = rand(1, 20)
+	var/fleeBonus = fleer ? getStatModFromMob(fleer.owner, STAT_DEXTERITY) : 0
+	var/enemyDex = 0
+	var/enemyCount = 0
+	for(var/datum/TurnCombatant/c in combatants)
+		if(c.team == COMBAT_TEAM_ENEMY && c.isActive)
+			enemyDex += getStatModFromMob(c.owner, STAT_DEXTERITY)
+			enemyCount++
+	var/dc = 10 + (enemyCount > 0 ? round(enemyDex / enemyCount) : 0)
+
+	if(fleeRoll + fleeBonus >= dc)
+		endBattle(BATTLE_OUTCOME_FLED)
+	else
+		// Flee failed; notify players
+		if(fleer?.owner?.client)
+			fleer.owner << "<span class='warning'>Couldn't escape! ([fleeRoll + fleeBonus] vs DC [dc])</span>"
 
 /// Abort the battle (GM/admin action)
 /datum/TurnBattle/proc/abortBattle()

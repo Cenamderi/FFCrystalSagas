@@ -54,7 +54,9 @@ EventEmitter
 		notify()
 			// this spawn is so the notify proc can return immediately
 			spawn()
-				for(var/Callback/callback in listeners)
+				// SUB-02 fix: snapshot so listen()/cancel() mid-dispatch can't skip callbacks
+				var/list/snapshot = listeners.Copy()
+				for(var/Callback/callback in snapshot)
 					// this spawn is so the callbacks are invoked async, or concurrently
 					// SUB-03 fix: guard against callback being cancelled/cleared between loop capture and spawn fire
 					spawn()

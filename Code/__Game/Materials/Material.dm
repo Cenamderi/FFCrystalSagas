@@ -104,16 +104,12 @@ obj/item/material/Click()
 	// Handle shop interactions first
 	if(src.instore)
 		return
-	for(var/obj/playershops/shoptable/a in world)
-		if(src in a.contents)
-			winset(usr, "playershop.selected", "text=\"Selected: [src.name]\"")
-			winset(usr, "playershop.desc", "text=\"[src.desc]\"")
-			return
-	for(var/obj/playershops/Moogle/a in world)
-		if(src in a.contents)
-			winset(usr, "playershop.selected", "text=\"Selected: [src.name]\"")
-			winset(usr, "playershop.desc", "text=\"[src.desc]\"")
-			return
+	// MAT-01 fix: was two world loops searching all shoptable/Moogle instances.
+	// In BYOND, src.loc IS the containing object, so a direct istype() check suffices.
+	if(istype(src.loc, /obj/playershops/shoptable) || istype(src.loc, /obj/playershops/Moogle))
+		winset(usr, "playershop.selected", "text=\"Selected: [src.name]\"")
+		winset(usr, "playershop.desc", "text=\"[src.desc]\"")
+		return
 
 	// Already in inventory, do nothing
 	if(src in usr.contents)

@@ -99,13 +99,20 @@
 /**
  * Get a preview of what tags would result from current pool
  */
+/datum/tag_aggregator
+	/// CRAFT-03 fix: cache resolved pool so preview matches actual craft result
+	var/list/__cachedResolution = null
+
 /datum/tag_aggregator/proc/getPreview()
+	// CRAFT-03 fix: resolve once and cache so preview matches the actual craft result
+	if(!__cachedResolution)
+		__cachedResolution = resolvePool()
 	var/list/preview = list()
 	preview["pooled"] = tagPool.Copy()
 	preview["total"] = totalTagPoints
 	preview["max"] = maxTagPoints
 	preview["overflow"] = max(0, totalTagPoints - maxTagPoints)
-	preview["resolved"] = resolvePool()
+	preview["resolved"] = __cachedResolution.Copy()
 	preview["discarded"] = discardedTags.Copy()
 	return preview
 

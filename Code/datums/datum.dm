@@ -18,14 +18,16 @@
 	var/serializable = FALSE
 
 	//? signals.dm
+	// SIG-05 fix: both lists are now tmp so they don't serialize stale datum refs.
+	// Signal registrations must be rebuilt via Read() hooks on each type that uses them.
 	/**
 	 * signals - list(signal = list(datum = procpath))
 	 */
-	var/list/signals_lookup
+	var/tmp/list/signals_lookup
 	/**
 	 * signals we registered on others - list(other = list(signals))
 	 */
-	var/list/signals_hooked
+	var/tmp/list/signals_hooked
 
 /**
  * orders ourselves to clean up anything needed.

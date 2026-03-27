@@ -21,7 +21,10 @@ Callback
 
 	proc
 		invoke()
-			var/isValidType = istype(source, /datum) || istype(source, /client)
+			// SUB-05 fix: null guard before istype to prevent calling proc on GC'd source
+			if(!source && !ispath(procPath))
+				return
+			var/isValidType = source && (istype(source, /datum) || istype(source, /client))
 			if(istext(procName) && isValidType)
 				return call(source, procName)(arglist(args))
 			else if(ispath(procPath))

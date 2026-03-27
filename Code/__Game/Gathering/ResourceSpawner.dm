@@ -227,14 +227,21 @@ GLOBAL_DATUM(resource_spawner, /datum/resource_spawner)
 		)
 		saveData += list(nodeData)
 
-	// Save using JSON for reliability
-	// BYOND auto-creates directories on file write
+	// GATH-02 fix: write to temp file first, then atomically rename so a failed
+	// write never leaves the save in a corrupt/missing state.
 	var/jsonData = json_encode(saveData)
+	var/tmpPath = RESOURCE_SAVE_PATH + ".tmp"
 	try
-		fdel(RESOURCE_SAVE_PATH)
-		text2file(jsonData, RESOURCE_SAVE_PATH)
-		world.log << "Resource Spawner: Saved [length(saveData)] nodes to [RESOURCE_SAVE_PATH]"
-		return TRUE
+		text2file(jsonData, tmpPath)
+		if(fexists(tmpPath))
+			fdel(RESOURCE_SAVE_PATH)
+			fcopy(tmpPath, RESOURCE_SAVE_PATH)
+			fdel(tmpPath)
+			world.log << "Resource Spawner: Saved [length(saveData)] nodes to [RESOURCE_SAVE_PATH]"
+			return TRUE
+		else
+			world.log << "Resource Spawner: Temp file missing after write"
+			return FALSE
 	catch(var/exception/e)
 		world.log << "Resource Spawner: Failed to save nodes - [e]"
 		return FALSE

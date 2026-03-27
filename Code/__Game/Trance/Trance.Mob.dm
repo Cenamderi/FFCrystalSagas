@@ -12,10 +12,21 @@
 
 /mob
 	/// Trance controller managing this mob's trance state
-	var/datum/TranceController/tranceController = null
+	// TRANCE-01 fix: tmp prevents serializing stale emitter callbacks to savefiles
+	var/tmp/datum/TranceController/tranceController = null
 
 	/// Whether this mob type can use trance (override in subtypes)
 	var/hasTranceCapability = FALSE
+
+// TRANCE-02 fix: player mobs can use trance. Also add Read() hook to reinitialize.
+/mob/player
+	hasTranceCapability = TRUE
+
+/mob/player/Read(savefile/sav)
+	..(sav)
+	// tranceController is tmp — reinitialize after load
+	if(hasTranceCapability && !tranceController)
+		initializeTrance()
 
 //? Initialization
 

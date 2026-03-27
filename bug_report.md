@@ -40,7 +40,7 @@ Files audited: `Code/datums/signals.dm`, `Code/datums/datum.dm`
 
 ---
 
-**SIG-05 — `signals_lookup` and `signals_hooked` serialize stale datum references to savefiles**
+**SIG-05 — `signals_lookup` and `signals_hooked` serialize stale datum references to savefiles** ✅ Fixed
 - **File:** `Code/datums/datum.dm` lines 24–28
 - **Severity:** Medium
 - **Description:** Both vars are non-`tmp` on `/datum`. Any saved datum serializes these lists with their datum references. On load those references point to dead instances, silently breaking the signal graph.
@@ -84,7 +84,7 @@ Files audited: `Code/__Framework/Subscriptions/` — EventEmitter, Callback, Coo
 
 ---
 
-**SUB-02 — `EventEmitter.notify()` iterates `listeners` without a snapshot copy**
+**SUB-02 — `EventEmitter.notify()` iterates `listeners` without a snapshot copy** ✅ Fixed
 - **File:** `Event.Emitter.dm` lines 56–59
 - **Severity:** Medium
 - **Description:** If any callback sleeps during processing, `listen()` or `cancel()` can modify `listeners` mid-iteration and callbacks are skipped.
@@ -108,7 +108,7 @@ Files audited: `Code/__Framework/Subscriptions/` — EventEmitter, Callback, Coo
 
 ---
 
-**SUB-05 — `Callback.invoke()` may call a proc on a GC'd `source`**
+**SUB-05 — `Callback.invoke()` may call a proc on a GC'd `source`** ✅ Fixed
 - **File:** `Callback.dm` lines 21–25
 - **Severity:** Medium
 - **Description:** `istype(source, /datum)` can return truthy for a briefly-alive soft-deleted object. `call(source, procName)()` may then invoke on a dead datum.
@@ -116,7 +116,7 @@ Files audited: `Code/__Framework/Subscriptions/` — EventEmitter, Callback, Coo
 
 ---
 
-**SUB-06 — `Cooldown` arithmetic operators desync `duration` from `timeEnd`**
+**SUB-06 — `Cooldown` arithmetic operators desync `duration` from `timeEnd`** ✅ Fixed
 - **File:** `Cooldown.dm` lines 38–58
 - **Severity:** Medium
 - **Description:** `operator+=`, `-=`, `*=`, `/=` update only `timeEnd`, never `duration`. After arithmetic modification, `refire()` uses the old pre-modification duration.
@@ -203,7 +203,7 @@ Files audited: `Code/__Framework/Stat/` — StatSingle, StatPool, StatGroup; `__
 
 ---
 
-**STAT-05 — `StatPool` emitters are not `tmp` — serialize stale callbacks to savefiles**
+**STAT-05 — `StatPool` emitters are not `tmp` — serialize stale callbacks to savefiles** ✅ Fixed
 - **File:** `Stat.Pool.dm` lines 29–30
 - **Severity:** Medium
 - **Description:** `valueEmitter` and `maxValueEmitter` lack `tmp`. Compare to `StatSingle` which correctly uses `tmp/EventEmitter/valueEmitter`. When a mob saves, all Callback listeners in StatPool emitters are serialized and reference dead objects on load.
@@ -235,7 +235,7 @@ Files audited: `Code/__Framework/Stat/` — StatSingle, StatPool, StatGroup; `__
 
 ---
 
-**STAT-09 — `StatPool.addValue()` with `hasLimit=FALSE` only ever increases `maxValue`**
+**STAT-09 — `StatPool.addValue()` with `hasLimit=FALSE` only ever increases `maxValue`** ✅ Fixed
 - **File:** `Stat.Pool.dm` lines 48–50
 - **Severity:** Medium
 - **Description:** `addValue()` sets `maxValue = value` when `hasLimit=FALSE`, but `removeValue()` never decreases `maxValue`. For unlimited pools, `maxValue` is a permanent high-water mark.
@@ -315,7 +315,7 @@ Files audited: `Code/__Framework/Service/Service.dm`, `Service.Registry.dm`, `Po
 
 ---
 
-**POOL-03 — `Pool.cleanup()` stops at first non-expired object — stale deeper entries never pruned**
+**POOL-03 — `Pool.cleanup()` stops at first non-expired object — stale deeper entries never pruned** ✅ Fixed
 - **File:** `Pool.dm` lines 90–97
 - **Severity:** Medium
 - **Description:** The cleanup loop `break`s immediately on the first non-expired object at index 1. Any stale objects at index 2+ are never reached.
@@ -476,7 +476,7 @@ Files audited: `Code/__Framework/Logger/`, `Container/`, `Queue/`, `Output/`, `U
 
 ---
 
-**UI-03 — `__Trigger.New()` stores a broken trigger on validation failure**
+**UI-03 — `__Trigger.New()` stores a broken trigger on validation failure** ✅ Fixed
 - **File:** `EventScheduler.dm` lines 330–336
 - **Severity:** Medium
 - **Description:** When validation fails, `New()` returns early leaving a partially-initialized datum. The caller stores this broken trigger in `__trigger_mapping`, causing incorrect `cancel()` / `reschedule()` behaviour.
@@ -538,7 +538,7 @@ Files audited: `Code/__Game/TurnCombat/` — all 9 files
 
 ---
 
-**TC-05 — Status effect checks use string literals instead of type paths**
+**TC-05 — Status effect checks use string literals instead of type paths** ✅ Fixed
 - **File:** `TurnCombat.Action.dm` lines 113–114
 - **Severity:** Medium
 - **Description:** `hasStatusEffect("Silenced")`, `hasStatusEffect("Paralyzed")` match by name string. A name change or typo silently breaks the check.
@@ -546,7 +546,7 @@ Files audited: `Code/__Game/TurnCombat/` — all 9 files
 
 ---
 
-**TC-06 — AI uses hardcoded `baseDamage = 5` — all AI mobs deal identical damage**
+**TC-06 — AI uses hardcoded `baseDamage = 5` — all AI mobs deal identical damage** ✅ Fixed
 - **File:** `TurnCombat.Turn.dm` lines 226–227
 - **Severity:** Medium
 - **Description:** Every AI mob deals exactly 5 base damage regardless of stats, equipment, or rank.
@@ -554,7 +554,7 @@ Files audited: `Code/__Game/TurnCombat/` — all 9 files
 
 ---
 
-**TC-07 — Flat-footed AC calculation double-subtracts DEX**
+**TC-07 — Flat-footed AC calculation double-subtracts DEX** ✅ Fixed
 - **File:** `TurnCombat.Combatant.dm` line 265
 - **Severity:** Medium
 - **Description:** `effectiveFlatFootedAC = baseAC - dexMod`. If `armorClass.currentValue` already excludes DEX, this subtracts it a second time.
@@ -562,7 +562,7 @@ Files audited: `Code/__Game/TurnCombat/` — all 9 files
 
 ---
 
-**TC-08 — Elemental resistance/weakness system is a stub — always returns unmodified damage**
+**TC-08 — Elemental resistance/weakness system is a stub — always returns unmodified damage** ✅ Fixed
 - **File:** `TurnCombat.Resolution.dm` — `resolveElementalInteraction()`
 - **Severity:** Medium
 - **Description:** The full elemental wheel (Fire↔Ice, Lightning↔Water, etc.) is defined in `__DEFINES/combat.dm` but `resolveElementalInteraction()` always returns unmodified damage.
@@ -570,7 +570,7 @@ Files audited: `Code/__Game/TurnCombat/` — all 9 files
 
 ---
 
-**TC-09 — Flee check always succeeds with no dice roll**
+**TC-09 — Flee check always succeeds with no dice roll** ✅ Fixed
 - **File:** `TurnCombat.Battle.dm` — `attemptFlee()`
 - **Severity:** Medium
 - **Description:** `attemptFlee()` unconditionally calls `endBattle(BATTLE_OUTCOME_FLED)`.
@@ -657,7 +657,7 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 
 ---
 
-**CRAFT-03 — `getPreview()` calls `resolvePool()` which is random — preview differs from result**
+**CRAFT-03 — `getPreview()` calls `resolvePool()` which is random — preview differs from result** ✅ Fixed
 - **File:** `Crafting.TagAggregator.dm` lines 109–116
 - **Severity:** Medium
 - **Description:** The preview of crafting results is non-deterministic and will differ from the actual outcome.
@@ -695,7 +695,7 @@ Files audited: `Code/__Game/Gathering/`, `__Game/Perks/`, `__Game/Trance/`, `__G
 
 ---
 
-**GATH-02 — `saveNodes()` deletes the save before writing the new one — non-atomic**
+**GATH-02 — `saveNodes()` deletes the save before writing the new one — non-atomic** ✅ Fixed
 - **File:** `ResourceSpawner.dm` lines 234–236
 - **Severity:** Medium
 - **Description:** `fdel(RESOURCE_SAVE_PATH)` runs before `text2file(...)`. If the write fails, all node data is permanently lost and nodes regenerate from scratch on next boot.
@@ -727,7 +727,7 @@ Files audited: `Code/__Game/Gathering/`, `__Game/Perks/`, `__Game/Trance/`, `__G
 
 ---
 
-**PERK-03 — Rank counter vars desync if perks granted without `updatePerkRankTracking()`**
+**PERK-03 — Rank counter vars desync if perks granted without `updatePerkRankTracking()`** ✅ Fixed
 - **File:** `PerkRequirements.dm` lines 220–246
 - **Severity:** Medium
 - **Description:** Character creation uses `M.contents += perk` bypassing `givePerk()` → `updatePerkRankTracking()`. Counters like `t2s`, `babs`, etc. remain 0, allowing unlimited perks of capped ranks.
@@ -735,7 +735,7 @@ Files audited: `Code/__Game/Gathering/`, `__Game/Perks/`, `__Game/Trance/`, `__G
 
 ---
 
-**TRANCE-01 — `tranceController` not `tmp` — serializes with stale emitters on save/load**
+**TRANCE-01 — `tranceController` not `tmp` — serializes with stale emitters on save/load** ✅ Fixed
 - **File:** `Trance.Mob.dm` line 15
 - **Severity:** Medium
 - **Description:** The full `TranceController` and nested `TranceGauge` (including all EventEmitter vars) serializes to the savefile. On load all emitter callbacks reference dead objects.
@@ -743,7 +743,7 @@ Files audited: `Code/__Game/Gathering/`, `__Game/Perks/`, `__Game/Trance/`, `__G
 
 ---
 
-**TRANCE-02 — `hasTranceCapability = FALSE` by default — trance may be unreachable for players**
+**TRANCE-02 — `hasTranceCapability = FALSE` by default — trance may be unreachable for players** ✅ Fixed
 - **File:** `Trance.Mob.dm` line 18
 - **Severity:** Medium
 - **Description:** No visible code sets `hasTranceCapability = TRUE` for player mobs. The `Trance()` verb always shows "You cannot use Trance."
@@ -751,7 +751,7 @@ Files audited: `Code/__Game/Gathering/`, `__Game/Perks/`, `__Game/Trance/`, `__G
 
 ---
 
-**MAT-01 — `Material.Click()` runs two world-wide loops on every click event**
+**MAT-01 — `Material.Click()` runs two world-wide loops on every click event** ✅ Fixed
 - **File:** `Material.dm` lines 105–113
 - **Severity:** Medium
 - **Description:** `for(var/obj/playershops/shoptable/a in world)` and `for(var/obj/playershops/Moogle/a in world)` — both world loops on every material item click.
@@ -838,7 +838,7 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 
 ---
 
-**ADMIN-04 — `Boot()` removes mob from map but doesn't disconnect the client**
+**ADMIN-04 — `Boot()` removes mob from map but doesn't disconnect the client** ✅ Fixed
 - **File:** `Administration.dm` line 461
 - **Severity:** Medium
 - **Description:** `dude.loc = null` removes the mob from the world but the BYOND client connection stays open. The booted player can still chat and interact.
@@ -906,10 +906,10 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **10** |
 | XREF Addendum (cross-reference) | 10 | 0 | 4 | 3 | 3 | **10** |
 | VERIFY Addendum (post-review) | 3 | 0 | 1 | 2 | 0 | **3** |
-| **Total** | **96** | **1** | **40** | **43** | **12** | **72** |
+| **Total** | **96** | **1** | **40** | **43** | **12** | **92** |
 
 **Grand Total: 96 bugs documented** — 1 Critical, 40 High, 43 Medium, 12 Low
-**Fixed: 72 / 96** — 100% of critical/high severity addressed, 0 open High/Critical remaining
+**Fixed: 92 / 96** — all critical/high/medium severity addressed, 4 Low remaining
 
 > *Note: XREF and VERIFY bugs were identified post-audit from cross-referencing and code review. All 13 unique bugs in those addenda are now fixed.*
 

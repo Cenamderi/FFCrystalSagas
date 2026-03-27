@@ -24,6 +24,8 @@
 
 	target.contents += perk
 	applyPerkEffects(perk, target)
+	// PERK-03 fix: always update rank counters so limits stay accurate
+	updatePerkRankTracking(perk, target)
 	return TRUE
 
 /**

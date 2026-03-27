@@ -26,14 +26,21 @@ StatPool
 		value = 0
 		maxValue = 0
 		hasLimit = FALSE
-		EventEmitter/valueEmitter
-		EventEmitter/maxValueEmitter
+		// STAT-05 fix: tmp prevents stale callback refs serializing to savefiles
+		tmp/EventEmitter/valueEmitter
+		tmp/EventEmitter/maxValueEmitter
 
 	New(_value = 0, _maxValue = 0, _hasLimit = FALSE)
 		..()
 		value = _value
 		maxValue = _maxValue
 		hasLimit = _hasLimit
+		valueEmitter = EventEmitter()
+		maxValueEmitter = EventEmitter()
+
+	// STAT-05 fix: tmp vars skip New() on load; Read() reinitializes the emitters.
+	Read(savefile/sav)
+		..(sav)
 		valueEmitter = EventEmitter()
 		maxValueEmitter = EventEmitter()
 
@@ -56,6 +63,10 @@ StatPool
 				subtraction = value
 			value -= subtraction
 			valueEmitter.notify()
+			// STAT-09 fix: sync maxValue symmetrically for unlimited pools
+			if(!hasLimit)
+				maxValue = value
+				maxValueEmitter.notify()
 
 		setValue(newValue)
 			if(newValue < 0)
