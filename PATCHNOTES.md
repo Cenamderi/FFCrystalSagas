@@ -4,6 +4,52 @@
 
 ---
 
+## Patch 6 — 2026-03-27
+
+### Crashes (8 fixed)
+
+**SIG-01 — `unregister_signal` stack overflow on list input**
+- **File:** `Code/datums/signals.dm`
+- Recursive call inside the list branch passed `sigtype` (the whole list) instead of `sig` (the current element), causing infinite recursion and a stack overflow on every multi-signal unregister.
+- Fixed: `unregister_signal(target, sigtype)` → `unregister_signal(target, sig)`.
+
+**SIG-02 — `cleanup_signals()` modifies `signals_hooked` during iteration**
+- **File:** `Code/datums/signals.dm`
+- `unregister_signal` removes entries from `signals_hooked` and may null the entire list mid-iteration, crashing or silently skipping entries.
+- Fixed: snapshot with `signals_hooked.Copy()` before iterating.
+
+**SIG-03 — `cleanup_signals()` modifies `signals_lookup` during iteration**
+- **File:** `Code/datums/signals.dm`
+- Both the outer `signals_lookup` list and each inner datums list were mutated during iteration, causing the same class of crash as SIG-02.
+- Fixed: copy outer list to `lookup_copy` and each inner list to `datums_copy` before iterating.
+
+**SUB-03 — Inner `spawn()` in `notify()` invokes callback without null check**
+- **File:** `Code/__Framework/Subscriptions/Event.Emitter.dm`
+- Between loop capture and inner spawn execution, `cancel()` or `clear()` could delete the callback. Invoking a deleted datum crashes.
+- Fixed: added `if(isCallback(callback))` guard inside the inner spawn block.
+
+**SUB-07 — `Timer.time()` accesses dead datum after sleep**
+- **File:** `Code/__Framework/Subscriptions/Timer.dm`
+- The Timer datum could be GC'd during `sleep()`. On resume, accessing `canceled` and `listeners` on a dead datum causes a runtime error.
+- Fixed: added `if(!src) return FALSE` immediately after sleep.
+
+**STAT-06 — `StatSingle.valueEmitter` null crash after save/load**
+- **File:** `Code/__Framework/Stat/Stat.Single.dm`
+- `valueEmitter` is declared `tmp` (so it isn't serialized), but `savefile >> object` does not call `New()`. After loading, `valueEmitter` is null and any `setValue()` / `addValue()` / `removeValue()` call immediately crashes.
+- Fixed: added `Read(savefile/sav)` proc that calls `..(sav)` then reinitializes `valueEmitter = EventEmitter()`.
+
+**CON-01 — `getContainer()` returns `FALSE` (0) instead of `null` on miss**
+- **File:** `Code/__Framework/Container/Container.Datum.dm`
+- Callers typed as `var/Container/c` received `c = 0` on a miss. Any subsequent `c.add(item)` call tried to invoke a proc on the integer 0 and crashed.
+- Fixed: `return FALSE` → `return null`.
+
+**TC-01 — `endTurn()` deleted itself mid-execution**
+- **File:** `Code/__Game/TurnCombat/TurnCombat.Turn.dm`
+- `endTurn()` called `battle.advanceToNextTurn()` which called `del(currentTurn)` — deleting the `TurnHandler` datum that was still executing `endTurn()`. Undefined behaviour in BYOND.
+- Fixed: wrapped `battle.advanceToNextTurn()` in `spawn(1)` so the current call stack fully unwinds before the datum is deleted.
+
+---
+
 ## Patch 5 — 2026-03-27
 
 ### Build Infrastructure
@@ -179,5 +225,5 @@
 ---
 
 **Total bugs documented:** 96 (83 original + 10 XREF + 3 newly identified)
-**Total bugs fixed this branch:** 24
-**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 5)
+**Total bugs fixed this branch:** 32
+**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 6)
