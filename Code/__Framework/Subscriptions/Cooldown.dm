@@ -10,7 +10,9 @@ Cooldown
 	proc
 	
 		isFinished()
-			return world.time >= (timeEnd ? timeEnd : world.time)
+			// SUB-09 fix: a Cooldown(0) should not report as already finished
+			if(!timeEnd) return FALSE
+			return world.time >= timeEnd
 		
 		lengthen(seconds = 0, minutes = 0)
 			if(!timeEnd || timeEnd < world.time) timeEnd = world.time

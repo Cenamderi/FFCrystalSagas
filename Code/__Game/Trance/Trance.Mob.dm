@@ -54,9 +54,8 @@
  * Clean up trance system on mob destruction
  */
 /mob/proc/cleanupTrance()
-	if(tranceController)
-		del tranceController
-		tranceController = null
+	// AUDIT-03 fix: del tranceController violates no-del standard. Just null the reference.
+	tranceController = null
 
 //? Trance State Queries
 

@@ -140,11 +140,12 @@ StatGroup
             addBase(value)
         
         operator++(i)
-            var/currentValue = baseValue.value
+            // STAT-10 fix: renamed local var to avoid shadowing the StatSingle/currentValue member
+            var/previousBase = baseValue.value
             addBase(1)
-            if(!isNumber(i) && baseValue.value != currentValue)
-                currentValue = baseValue.value
-            return currentValue
+            if(!isNumber(i) && baseValue.value != previousBase)
+                previousBase = baseValue.value
+            return previousBase
         
         operator-(value)
             if(!isNumber(value))
@@ -157,11 +158,12 @@ StatGroup
             subtractBase(value)
         
         operator--(i)
-            var/currentValue = baseValue.value
+            // STAT-10 fix: renamed local var to avoid shadowing the StatSingle/currentValue member
+            var/previousBase = baseValue.value
             subtractBase(1)
-            if(!isNumber(i) && baseValue.value != currentValue)
-                currentValue = baseValue.value
-            return currentValue
+            if(!isNumber(i) && baseValue.value != previousBase)
+                previousBase = baseValue.value
+            return previousBase
         
         operator*(value)
             if(!isNumber(value))

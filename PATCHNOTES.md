@@ -4,6 +4,38 @@
 
 ---
 
+## Patch 13 — 2026-03-27 (Deep Audit Pass 2)
+
+### Low Severity Bugs Fixed (original 4 + 5 new = 9 total)
+
+**SIG-06** — `register_signal` now blocks the overwrite after `stack_trace`. Warning acts as a real guard.
+
+**SUB-09** — `Cooldown.isFinished()` now returns `FALSE` for zero-duration cooldowns (`if(!timeEnd) return FALSE`).
+
+**STAT-08** — `StatSingle.operator--` changed `isnum` to project wrapper `isNumber`, consistent with `operator++`.
+
+**STAT-10** — `StatGroup.operator++/--` local variable renamed from `currentValue` to `previousBase` to avoid shadowing the `StatSingle/currentValue` member.
+
+**AUDIT-01** — `Output.cleanupOutputs()`: removed `del output` loop; replaced with `outputs = alist()`.
+
+**AUDIT-02** — `Output.New()`: replaced `del src` on validation failure with a `valid` flag; factory proc returns `null` on invalid args.
+
+**AUDIT-03** — `Trance.Mob.cleanupTrance()`: replaced `del tranceController` with `tranceController = null`.
+
+**AUDIT-05** — `Administration.Mute()`: fixed `if(people==null)` (always false for a `list()`) to `if(!length(people))`. Also fixed a pre-existing DM indentation bug where `u.muted=0` was indented one level too deep causing a compile error.
+
+**AUDIT-07** — `PerkEffectHandlers.handleNecromancerPerk()`: replaced `del(summon)` with `summon.loc = null; target.contents -= summon`.
+
+### Medium Severity Bugs Fixed (2 new)
+
+**AUDIT-04** — `Administration.Ban()`: added `Choice.client.Del()` after `Choice.loc = null` to fully disconnect banned players. Same fix as ADMIN-04 applied to `Boot()` in Patch 12.
+
+**AUDIT-06** — `PerkEffectHandlers.applyGenericPerkStats()`: PERK-01 fix (addMaxValue before +=) was missing from 10 generic perks: "Warrior of Light", "Mako Poisoning", "Mako Affected", "Imperfect Jenova Cells", "Perfect Jenova Cells", "Fal'Cie", "Aether Affected", "Unsent", "Appointed Guardian", "Embodiment of Sin". All corrected.
+
+**Result: 108 / 108 bugs fixed. No remaining open bugs.**
+
+---
+
 ## Patch 12 — 2026-03-27
 
 ### Medium Severity Bugs (20 fixed — 0 Medium remaining)

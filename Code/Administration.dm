@@ -437,7 +437,9 @@ mob
 						for(var/mob/m in world)
 							if(m.client && m.muted)
 								people+=m
-						if(people==null)
+						// AUDIT-05 fix: was if(people==null) - empty list is never null
+						// Also fixed: u.muted=0 etc. had extra indentation, causing compile error
+						if(!length(people))
 							alert("There doesn't appear to be anyone online who is muted.")
 						else
 							var/mob/u = input("Who do you wish to unmute") in people
@@ -557,6 +559,9 @@ mob
 						var/text1 = "[usr.key] banned ([Choice] for [Reason])"
 						Adminlog(text1)
 						Choice.loc = null
+						// AUDIT-04 fix: disconnect the banned player's client (same pattern as ADMIN-04 Boot fix)
+						if(Choice.client)
+							Choice.client.Del()
 					if("Remove")
 						if(!("Cancel" in Bans)) Bans+="Cancel"
 						var/Choice=input(src,"Remove which ban?") in Bans

@@ -33,9 +33,7 @@ mob
             outputs[name] = output
         
         cleanupOutputs()
-            for(var/name in outputs)
-                var/Output/output = outputs[name]
-                del output
+            // AUDIT-01 fix: del output on datum violates no-del standard. Just clear the list.
             outputs = alist()
         
         getOutput(name)
@@ -51,15 +49,19 @@ Output
         formatStart
         formatEnd
     
+    var/valid = FALSE
+
     New(_controlName, client/_observer, _formatStart, _formatEnd)
         ..()
+        // AUDIT-02 fix: del src in New() violates no-del standard; use validity flag instead.
+        // Output() factory proc returns null when !valid.
         if(!istext(_controlName) || !length(_controlName) || !istype(_observer, /client))
-            del src
+            return
         controlName = _controlName
         observer = _observer
         formatStart = _formatStart
         formatEnd = _formatEnd
-    //    world << "Output created"
+        valid = TRUE
 
     
     proc
@@ -121,4 +123,8 @@ Output
 
 
 proc/Output(controlName, client/observer, formatStart, formatEnd)
-    return new /Output(controlName, observer, formatStart, formatEnd)
+    // AUDIT-02 fix: return null instead of a partially-constructed datum on bad args.
+    var/Output/o = new /Output(controlName, observer, formatStart, formatEnd)
+    if(!o.valid)
+        return null
+    return o

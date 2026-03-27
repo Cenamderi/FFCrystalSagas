@@ -95,7 +95,8 @@ StatSingle
 		operator--(i)
 			var/currentValue = value
 			removeValue(1)
-			if(!isnum(i) && value != currentValue)
+			// STAT-08 fix: use project wrapper isNumber instead of built-in isnum
+			if(!isNumber(i) && value != currentValue)
 				currentValue = value
 			return currentValue
 

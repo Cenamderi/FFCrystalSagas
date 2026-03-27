@@ -60,9 +60,11 @@ var/global/list/PERK_HANDLERS = list(
 	target.mana += 80
 
 	// Remove normal summons (keep scholar summons)
+	// PERK-DEL fix: del(summon) violates no-del standard; null loc to remove from world
 	for(var/mob/npc/Summons/summon in target.contents)
 		if(summon.summon && !summon.scholarsum)
-			del(summon)
+			summon.loc = null
+			target.contents -= summon
 
 	// Give necromancer summons
 	giveNecromancerSummons(target)
@@ -437,32 +439,36 @@ var/global/list/PERK_HANDLERS = list(
 			target.magicalDefense += 2
 
 		if("Warrior of Light")
-			target.health += 100
+			// PERK-01 fix: addMaxValue before += so value isn't clamped at old ceiling
 			target.health?.addMaxValue(100)
-			target.mana += 100
+			target.health += 100
 			target.mana?.addMaxValue(100)
+			target.mana += 100
 
 		if("Mako Poisoning")
 			target.constitution -= 2
 			target.strength += 2
 			target.dexterity += 2
-			target.mana += 20
+			// PERK-01 fix
 			target.mana?.addMaxValue(20)
+			target.mana += 20
 
 
 		if("Mako Affected")
 			target.health?.addMaxValue(30)
 			target.health += 30
-			target.mana += 30
+			// PERK-01 fix
 			target.mana?.addMaxValue(30)
+			target.mana += 30
 			target.strength += 2
 			target.constitution += 2
 			target.dexterity += 2
 
 
 		if("Imperfect Jenova Cells")
-			target.health += 50
+			// PERK-01 fix
 			target.health?.addMaxValue(50)
+			target.health += 50
 			target.stamina?.addMaxValue(50)
 			target.stamina += 50
 			target.mana?.addMaxValue(50)
@@ -473,10 +479,11 @@ var/global/list/PERK_HANDLERS = list(
 
 
 		if("Perfect Jenova Cells")
-			target.health += 100
+			// PERK-01 fix
 			target.health?.addMaxValue(100)
-			target.mana += 50
+			target.health += 100
 			target.mana?.addMaxValue(50)
+			target.mana += 50
 			target.stamina?.addMaxValue(50)
 			target.stamina += 50
 			target.strength += 4
@@ -485,10 +492,11 @@ var/global/list/PERK_HANDLERS = list(
 
 
 		if("Fal'Cie")
-			target.health += 60
+			// PERK-01 fix
 			target.health?.addMaxValue(60)
-			target.mana += 30
+			target.health += 60
 			target.mana?.addMaxValue(30)
+			target.mana += 30
 			target.strength += 4
 			target.dexterity += 4
 			target.constitution += 4
@@ -498,32 +506,36 @@ var/global/list/PERK_HANDLERS = list(
 
 
 		if("Aether Affected")
-			target.health += 30
+			// PERK-01 fix
 			target.health?.addMaxValue(30)
-			target.mana += 30
+			target.health += 30
 			target.mana?.addMaxValue(30)
+			target.mana += 30
 			target.wisdom += 2
 			target.intelligence += 2
 			target.charisma += 2
 
 
 		if("Unsent")
-			target.health += 20
+			// PERK-01 fix
 			target.health?.addMaxValue(20)
-			target.mana += 20
+			target.health += 20
 			target.mana?.addMaxValue(20)
+			target.mana += 20
 
 		if("Appointed Guardian")
-			target.health += 20
+			// PERK-01 fix
 			target.health?.addMaxValue(20)
-			target.mana += 20
+			target.health += 20
 			target.mana?.addMaxValue(20)
+			target.mana += 20
 			if(target.abilityPointsPool)
 				target.abilityPointsPool += 2
 
 		if("Grand Summoner")
-			target.health += 50
+			// PERK-01 fix
 			target.health?.addMaxValue(50)
+			target.health += 50
 			target.mana?.addMaxValue(50)
 			target.mana += 50
 			target.strength += 2
@@ -534,10 +546,11 @@ var/global/list/PERK_HANDLERS = list(
 			target.charisma += 2
 
 		if("Embodiment of Sin")
-			target.health += 50
+			// PERK-01 fix
 			target.health?.addMaxValue(50)
-			target.mana += 50
+			target.health += 50
 			target.mana?.addMaxValue(50)
+			target.mana += 50
 			target.strength += 2
 			target.dexterity += 2
 			target.constitution += 2

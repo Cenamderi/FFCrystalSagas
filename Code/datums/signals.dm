@@ -13,6 +13,7 @@
 	LAZYLIST_INIT(target.signals_lookup[sigtype])
 	if(target.signals_lookup[sigtype][src])
 		stack_trace("overwriting [sigtype] on [target.type]; this is bad practice")
+		return  // SIG-06 fix: block the overwrite after warning
 	target.signals_lookup[sigtype][src] = procpath
 	LAZYLIST_INIT(signals_hooked)
 	LAZYLIST_INIT(signals_hooked[target])
