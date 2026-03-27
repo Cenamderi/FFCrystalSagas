@@ -41,3 +41,8 @@ Bestiary
 /data
 /Save
 RoleplayProject.dme
+
+## Warp / AI context files - local only, not for source control
+WARP_CONTEXT.md
+CODE_REVIEW.html
+Documentation/CODE_REVIEW.md
