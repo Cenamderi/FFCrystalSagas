@@ -96,43 +96,44 @@
 
 /**
  * Generic load proc for game data archives
- * Falls back to legacy root-level saves if new location doesn't exist
+ * Returns the loaded list, or null on failure.
+ * Callers must assign the return value to their global list var.
  * @param archiveName - Name of the archive
- * @param dataList - Reference to the list to populate
  * @param legacyKey - The key used in legacy savefiles (may differ from archiveName)
- * @return TRUE on success, FALSE on failure
+ * @return The loaded list on success, null on failure
  */
-/proc/loadGameDataArchive(archiveName, list/dataList, legacyKey = null)
+/proc/loadGameDataArchive(archiveName, legacyKey = null)
 	if(!legacyKey)
 		legacyKey = archiveName
 
 	var/filePath = "[WORLD_SAVE_PATH]/Archives/[archiveName].sav"
-	var/legacyPath = archiveName
+	var/list/loadedData
 
 	// Try new location first
 	if(fexists(filePath))
 		try
 			var/savefile/saveFile = new(filePath)
-			saveFile[archiveName] >> dataList
-			world.log << "[archiveName] archive loaded from [filePath]"
-			return TRUE
+			saveFile[archiveName] >> loadedData
+			if(loadedData)
+				world.log << "[archiveName] archive loaded from [filePath]"
+				return loadedData
 		catch(var/exception/e)
 			world.log << "ERROR: Failed to load [archiveName] archive from [filePath]: [e]"
 
 	// Fall back to legacy location
-	if(fexists(legacyPath))
+	if(fexists(archiveName))
 		try
-			var/savefile/saveFile = new(legacyPath)
-			saveFile[legacyKey] >> dataList
-			world.log << "[archiveName] archive loaded from legacy location"
-			// Migrate to new location
-			if(saveGameDataArchive(archiveName, dataList))
-				world.log << "[archiveName] archive migrated to new location"
-			return TRUE
+			var/savefile/saveFile = new(archiveName)
+			saveFile[legacyKey] >> loadedData
+			if(loadedData)
+				world.log << "[archiveName] archive loaded from legacy location"
+				if(saveGameDataArchive(archiveName, loadedData))
+					world.log << "[archiveName] archive migrated to new location"
+				return loadedData
 		catch(var/exception/e)
 			world.log << "ERROR: Failed to load [archiveName] archive from legacy location: [e]"
 
-	return FALSE
+	return null
 
 // ============================================================================
 // SPECIFIC ARCHIVE SAVE/LOAD PROCS
@@ -143,42 +144,54 @@
 	return saveGameDataArchive("Perks", perklist)
 
 /proc/loadPerksArchive()
-	return loadGameDataArchive("Perks", perklist, "Perks")
+	var/list/data = loadGameDataArchive("Perks", "Perks")
+	if(data) { perklist = data; return TRUE }
+	return FALSE
 
 // ----- WEAPONS -----
 /proc/saveWeaponsArchive()
 	return saveGameDataArchive("Weapons", weplist)
 
 /proc/loadWeaponsArchive()
-	return loadGameDataArchive("Weapons", weplist, "Weapons")
+	var/list/data = loadGameDataArchive("Weapons", "Weapons")
+	if(data) { weplist = data; return TRUE }
+	return FALSE
 
 // ----- MATERIALS -----
 /proc/saveMaterialsArchive()
 	return saveGameDataArchive("Materials", materiallist)
 
 /proc/loadMaterialsArchive()
-	return loadGameDataArchive("Materials", materiallist, "Items")
+	var/list/data = loadGameDataArchive("Materials", "Items")
+	if(data) { materiallist = data; return TRUE }
+	return FALSE
 
 // ----- RECIPES -----
 /proc/saveRecipesArchive()
 	return saveGameDataArchive("Recipes", recipelist)
 
 /proc/loadRecipesArchive()
-	return loadGameDataArchive("Recipes", recipelist, "Recipes")
+	var/list/data = loadGameDataArchive("Recipes", "Recipes")
+	if(data) { recipelist = data; return TRUE }
+	return FALSE
 
 // ----- SUMMONS -----
 /proc/saveSummonsArchive()
 	return saveGameDataArchive("Summons", summonlist)
 
 /proc/loadSummonsArchive()
-	return loadGameDataArchive("Summons", summonlist, "Summons")
+	var/list/data = loadGameDataArchive("Summons", "Summons")
+	if(data) { summonlist = data; return TRUE }
+	return FALSE
 
 // ----- BESTIARY -----
 /proc/saveBestiaryArchive()
 	return saveGameDataArchive("Bestiary", bestiary)
 
 /proc/loadBestiaryArchive()
-	return loadGameDataArchive("Bestiary", bestiary, "Bestiary")
+	var/list/data = loadGameDataArchive("Bestiary", "Bestiary")
+	if(data) { bestiary = data; return TRUE }
+	return FALSE
 
 // ============================================================================
 // SAVE ALL / LOAD ALL
@@ -387,6 +400,6 @@
 
 	world.log << "=== WORLD LOAD COMPLETED ==="
 
-// Alias for backwards compatibility
+// Alias for backwards compatibility — now calls full load (bans + archives + objects)
 /proc/Loadworld()
-	loadWorldObjects()  // Keep original behavior - only loads objects
+	loadWorld()

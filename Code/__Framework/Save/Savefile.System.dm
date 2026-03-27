@@ -395,6 +395,16 @@ atom/movable
 		if(isnum(z))
 			sav["z"] << z
 
+		// Save custom icon if set via setCustomIcon()
+		if(has_custom_icon && isIcon(icon))
+			var/icon_hash = getIconHash(icon)
+			sav["custom_icon_hash"] << icon_hash
+			cached_icons[icon_hash] = icon
+		else if(isIcon(icon) && icon != initial(icon))
+			sav["standard_icon"] << "[icon]"
+		if(icon_state)
+			sav["icon_state"] << icon_state
+
 		// reset vis_contents
 		vis_contents = visContents
 		updateOverlays()
@@ -423,6 +433,22 @@ atom/movable
 			CoordinateLog("DEBUG", "READ: [name] - relocate([_x],[_y],[_z]) returned [coordinateRestored], now at ([x],[y],[z])")
 			if(coordinateRestored)
 				CoordinateLog("INFO", "[name] restored to saved location ([_x],[_y],[_z])")
+
+		// Restore custom icon from cache
+		var/saved_icon_hash
+		sav["custom_icon_hash"] >> saved_icon_hash
+		if(saved_icon_hash && cached_icons && cached_icons[saved_icon_hash])
+			icon = cached_icons[saved_icon_hash]
+			has_custom_icon = TRUE
+		else
+			var/saved_standard_icon
+			sav["standard_icon"] >> saved_standard_icon
+			if(saved_standard_icon && fexists(saved_standard_icon))
+				icon = saved_standard_icon
+		var/saved_icon_state
+		sav["icon_state"] >> saved_icon_state
+		if(saved_icon_state)
+			icon_state = saved_icon_state
 
 		// If coordinate restoration failed, try to use race spawn as fallback (if applicable)
 		if(!coordinateRestored && isMob(src))

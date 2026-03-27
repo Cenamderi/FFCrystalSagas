@@ -52,7 +52,7 @@ GLOBAL_DATUM_INIT(ticker, /datum/ticker, new)
 	var/start = TIMEOFDAY
 	for(var/datum/system/sys in systems)
 		var/sys_start = TIMEOFDAY
-		sys.Construct()
+		sys.Shutdown()
 		init_log("[sys.type] shutdown in [round((TIMEOFDAY - sys_start) * 0.1, 0.1)] seconds.", TRUE)
 	init_log("Systems shutdown completed in [round((TIMEOFDAY - start) * 0.1, 0.1)] seconds.", !silent)
 

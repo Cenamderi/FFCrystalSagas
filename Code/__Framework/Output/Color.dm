@@ -1,8 +1,8 @@
 var/Color/Color
 
-world
-	New()
-		..()
+// Call initColorSystem() from world/New() before any CSS/UI code
+/proc/initColorSystem()
+	if(!Color)
 		Color = Color()
 
 Color

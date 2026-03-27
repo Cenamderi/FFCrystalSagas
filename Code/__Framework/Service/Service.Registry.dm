@@ -1,9 +1,9 @@
 var/ServiceRegistry/serviceRegistry
 
-world
-	New()
+// Call initServiceRegistry() from world/New() before initializeGameSystems()
+/proc/initServiceRegistry()
+	if(!serviceRegistry)
 		serviceRegistry = new /ServiceRegistry()
-		..()
 
 ServiceRegistry
 	var

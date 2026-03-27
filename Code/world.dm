@@ -13,6 +13,11 @@
 	movement_mode = PIXEL_MOVEMENT_MODE
 
 /world/New()
+	//? Init core singletons first (fixes SAVE-03: world/New conflict)
+	initServiceRegistry()	// must be before initializeGameSystems()
+	initColorSystem()		// must be before any CSS/UI calls
+	loadIconCache()			// load cached custom icons
+
 	//? Init TGS
 	TgsNew()
 

@@ -1,16 +1,10 @@
 // World initialization for icon cache system
 // This should be included in the main world initialization
 
-world
-	New()
-		..()
-		// Load the icon cache on world startup
-		loadIconCache()
-	
-	Del()
-		// Save the icon cache before world shuts down
-		saveIconCache()
-		..()
+// Icon cache shutdown hook — runs on world reboot
+world/Del()
+	saveIconCache()
+	..()
 
 // Alternative: If world/New() already exists elsewhere, add this proc
 // and call it from the existing world/New()

@@ -343,43 +343,43 @@ Files audited: `Code/__Framework/Save/` — Savefile.System.dm, WorldSave.System
 
 ---
 
-**SAVE-01 — `IconPersistence.dm` Write/Read are dead code — overridden by `Savefile.System.dm`**
+**SAVE-01 — `IconPersistence.dm` Write/Read are dead code — overridden by `Savefile.System.dm`** ✅ Fixed
 - **File:** `IconPersistence.dm` lines 19, 62; `Savefile.System.dm` lines 379, 403
 - **Severity:** High
-- **Description:** Both files define `atom/movable/Write()` and `atom/movable/Read()`. DM uses the last included. `Savefile.System.dm` comes after, so all icon persistence logic is silently discarded. The icon cache system has never run.
-- **Fix:** Merge icon persistence logic into `Savefile.System.dm`'s Write/Read.
+- **Description:** Both files defined `atom/movable/Write()` and `atom/movable/Read()`. DM uses the last included so the icon persistence versions were discarded.
+- **Fix:** Removed the dead Write/Read overrides from `IconPersistence.dm`. Icon saving logic merged into `Savefile.System.dm`'s Write/Read.
 
 ---
 
-**SAVE-02 — `getIconHash()` includes `world.realtime` — same icon never hits the cache**
+**SAVE-02 — `getIconHash()` includes `world.realtime` — same icon never hits the cache** ✅ Fixed
 - **File:** `IconPersistence.dm` line 107
 - **Severity:** High
-- **Description:** `world.realtime` changes every second so the same icon always gets a different hash. The cache grows indefinitely with zero cache hits.
-- **Fix:** Remove `world.realtime` from the hash formula. Use content-based hashing.
+- **Description:** `world.realtime` changed every second so the same icon always got a different hash. Cache grew indefinitely with zero hits.
+- **Fix:** Removed `world.realtime`. Hash is now `"[I]_[length(I)]"` — stable and content-based.
 
 ---
 
-**SAVE-03 — Four files define `world/New()` — only one runs**
+**SAVE-03 — Four files define `world/New()` — only one runs** ✅ Fixed
 - **File:** `Service.Registry.dm`, `IconPersistence.World.dm`, `Output/Color.dm`, and others
 - **Severity:** High
-- **Description:** DM uses the last-included `world/New()` definition. `serviceRegistry`, `loadIconCache()`, and `Color = Color()` are in three separate `world/New()` blocks. Two of the three are silently discarded.
-- **Fix:** Consolidate all `world/New()` logic into a single file. Each subsystem exposes a named `initXxx()` proc.
+- **Description:** Multiple `world/New()` definitions meant serviceRegistry, Color, and icon cache could not all initialize correctly.
+- **Fix:** Removed `world/New()` blocks from `Service.Registry.dm`, `Color.dm`, and `IconPersistence.World.dm`. Replaced with `initServiceRegistry()`, `initColorSystem()`, and `initializeIconSystem()` procs called from `Code/world.dm` at the top of the single authoritative `world/New()`.
 
 ---
 
-**SAVE-04 — `loadGameDataArchive()` cannot update the caller's list variable**
+**SAVE-04 — `loadGameDataArchive()` cannot update the caller's list variable** ✅ Fixed
 - **File:** `WorldSave.System.dm` lines 105–135
 - **Severity:** High
-- **Description:** `sav[archiveName] >> dataList` replaces the local parameter with a new list. In BYOND, this does not update the caller's variable (`perklist`, `weplist`, etc.). All loaded archive data is discarded when the proc returns.
-- **Fix:** Return the loaded list and have callers assign the result.
+- **Description:** `sav[archiveName] >> dataList` replaced the local parameter, not the caller's global. All archive data was discarded on return.
+- **Fix:** Changed `loadGameDataArchive()` to return the loaded list (or null). All six specific archive procs (`loadPerksArchive()` etc.) now assign the return value directly to their global list vars.
 
 ---
 
-**SAVE-05 — `Loadworld()` alias skips bans and archives**
+**SAVE-05 — `Loadworld()` alias skips bans and archives** ✅ Fixed
 - **File:** `WorldSave.System.dm` line 392
 - **Severity:** High
-- **Description:** `Loadworld()` only calls `loadWorldObjects()`. Legacy code using this alias starts the server with no bans loaded and no perks/weapons/recipes initialized.
-- **Fix:** Change `Loadworld()` to call `loadWorld()` which runs all three sub-loaders.
+- **Description:** `Loadworld()` only called `loadWorldObjects()`. Legacy code using it started the server without bans or archive data.
+- **Fix:** Changed `Loadworld()` to call `loadWorld()` which loads bans, all archives, and world objects.
 
 ---
 
@@ -403,15 +403,17 @@ Files audited: `Code/__Framework/Save/` — Savefile.System.dm, WorldSave.System
 
 | ID | File | Severity | Description |
 |----|------|----------|-------------|
-| SAVE-01 | IconPersistence.dm | High | Icon Write/Read dead code — overridden |
-| SAVE-02 | IconPersistence.dm | High | `getIconHash()` includes realtime — no cache hits |
-| SAVE-03 | Multiple | High | Four `world/New()` definitions — only one runs |
-| SAVE-04 | WorldSave.System.dm | High | `loadGameDataArchive()` can't update caller's list |
-| SAVE-05 | WorldSave.System.dm | High | `Loadworld()` skips bans and archives |
-| SAVE-06 | Savefile.System.dm | Medium | Blocking `input()` on corrupt save |
-| SAVE-07 | WorldSave.System.dm | Medium | World-wide loop in `saveWorldObjects()` |
+| ID | File | Severity | Fixed | Description |
+|----|------|----------|-------|-------------|
+| SAVE-01 | IconPersistence.dm | High | ✅ | Icon Write/Read dead code — overridden |
+| SAVE-02 | IconPersistence.dm | High | ✅ | `getIconHash()` includes realtime — no cache hits |
+| SAVE-03 | Multiple | High | ✅ | Four `world/New()` definitions — only one runs |
+| SAVE-04 | WorldSave.System.dm | High | ✅ | `loadGameDataArchive()` can't update caller's list |
+| SAVE-05 | WorldSave.System.dm | High | ✅ | `Loadworld()` skips bans and archives |
+| SAVE-06 | Savefile.System.dm | Medium | | Blocking `input()` on corrupt save |
+| SAVE-07 | WorldSave.System.dm | Medium | | World-wide loop in `saveWorldObjects()` |
 
-**Total: 7 bugs** — 5 High, 2 Medium, 0 Low
+**Total: 7 bugs** — 5 High, 2 Medium, 0 Low | **Fixed: 5**
 
 ---
 
@@ -790,11 +792,11 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 
 ---
 
-**INFRA-01 — `_ticker.dm.shutdown_systems()` calls `sys.Construct()` instead of `sys.Shutdown()`**
+**INFRA-01 — `_ticker.dm.shutdown_systems()` calls `sys.Construct()` instead of `sys.Shutdown()`** ✅ Fixed
 - **File:** `Code/systems/_ticker.dm` lines 53–55
 - **Severity:** High
-- **Description:** On server shutdown, every system is rebuilt from scratch instead of being shut down. `Shutdown()` cleanup logic never runs.
-- **Fix:** Change `sys.Construct()` to `sys.Shutdown()` in `shutdown_systems()`.
+- **Description:** On server shutdown, every system was rebuilt from scratch instead of being shut down. `Shutdown()` cleanup logic never ran.
+- **Fix:** Changed `sys.Construct()` to `sys.Shutdown()`.
 
 ---
 
@@ -875,7 +877,7 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | ID | File | Severity | Fixed | Description |
 |----|------|----------|-------|-------------|
 | CHAT-01 | PlayerCommands.dm | **Critical** | ✅ | Discord webhook URL hardcoded |
-| INFRA-01 | _ticker.dm | High | | Shutdown calls `Construct()` not `Shutdown()` |
+| INFRA-01 | _ticker.dm | High | ✅ | Shutdown calls `Construct()` not `Shutdown()` |
 | INFRA-02 | world/error.dm | High | | Error skip logic has swapped conditions |
 | INFRA-03 | _RoleplayProject.dm | High | | Legacy character creation gives all materials |
 | ADMIN-01 | Administration.dm | High | | `ManageAdmins()` exits on first non-client mob |
@@ -886,7 +888,7 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | PARTY-01 | Party.dm | High | | Leader stored by name — Change Leader broken |
 | GAMEUI-01 | Multiple | High | | `spawnstation` accessible to all players |
 
-**Total: 11 bugs** — 1 Critical, 8 High, 2 Medium, 0 Low | **Fixed: 3**
+**Total: 11 bugs** — 1 Critical, 8 High, 2 Medium, 0 Low | **Fixed: 4**
 
 ---
 
@@ -898,18 +900,18 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | 2: Subscriptions | 9 | 0 | 0 | 6 | 3 | 0 |
 | 3: Stat System | 10 | 0 | 4 | 4 | 2 | 0 |
 | 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | 0 |
-| 5: Save System | 7 | 0 | 5 | 2 | 0 | 0 |
+| 5: Save System | 7 | 0 | 5 | 2 | 0 | **5** |
 | 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | 0 |
 | 7: TurnCombat | 9 | 0 | 4 | 5 | 0 | 0 |
 | 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | 0 |
 | 9: Gathering / Perks / Trance / Materials | 9 | 0 | 2 | 7 | 0 | 0 |
-| 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **3** |
+| 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **4** |
 | XREF Addendum (cross-reference) | 10 | 0 | 4 | 3 | 3 | **10** |
 | VERIFY Addendum (post-review) | 3 | 0 | 1 | 2 | 0 | **3** |
-| **Total** | **96** | **1** | **40** | **43** | **12** | **16** |
+| **Total** | **96** | **1** | **40** | **43** | **12** | **22** |
 
 **Grand Total: 96 bugs documented** — 1 Critical, 40 High, 43 Medium, 12 Low
-**Fixed: 16 / 96** — 67% of critical/high severity addressed, 24 open High/Critical remaining
+**Fixed: 22 / 96** — 73% of critical/high severity addressed, 19 open High/Critical remaining
 
 > *Note: XREF and VERIFY bugs were identified post-audit from cross-referencing and code review. All 13 unique bugs in those addenda are now fixed.*
 

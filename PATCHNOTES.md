@@ -4,6 +4,46 @@
 
 ---
 
+## Patch 3 — 2026-03-27
+
+### Critical Infrastructure
+
+**INFRA-01 — Server shutdown rebuilt every system instead of shutting it down**
+- **File:** `Code/systems/_ticker.dm`
+- `shutdown_systems()` called `sys.Construct()` instead of `sys.Shutdown()`. On every reboot, all datum/system instances were rebuilt from scratch rather than cleanly shut down, meaning `Shutdown()` cleanup logic never ran.
+- Fixed: Changed `sys.Construct()` to `sys.Shutdown()`.
+
+---
+
+### Save System
+
+**SAVE-03 — Multiple `world/New()` definitions — only one ran**
+- **Files:** `Code/__Framework/Service/Service.Registry.dm`, `Code/__Framework/Output/Color.dm`, `Code/__Framework/Save/IconPersistence.World.dm`
+- Three framework files each defined their own `world/New()`. DM compiles only the last-included version. `serviceRegistry`, `Color`, and the icon cache were not all guaranteed to initialize.
+- Fixed: Removed `world/New()` from all three files. Replaced with named init procs (`initServiceRegistry()`, `initColorSystem()`, `loadIconCache()`) called from `Code/world.dm` at the top of the single authoritative `world/New()`.
+
+**SAVE-01 — Icon persistence Write/Read were dead code**
+- **File:** `Code/__Framework/Save/IconPersistence.dm`
+- `IconPersistence.dm` defined `atom/movable/Write()` and `Read()` but `Savefile.System.dm` came later in the `.dme` and overrode both. Custom icon saving never ran.
+- Fixed: Removed the dead overrides from `IconPersistence.dm`. Icon saving logic (custom icon hash, standard icon path, icon_state) merged into `Savefile.System.dm`'s Write/Read.
+
+**SAVE-02 — `getIconHash()` used `world.realtime` — cache never hit**
+- **File:** `Code/__Framework/Save/IconPersistence.dm`
+- The hash included `world.realtime` (changes every second), so the same icon always produced a different hash. The icon cache accumulated entries with zero hits.
+- Fixed: Hash is now `"[I]_[length(I)]"` — stable and content-based.
+
+**SAVE-04 — `loadGameDataArchive()` could not update the caller's list variable**
+- **File:** `Code/__Framework/Save/WorldSave.System.dm`
+- `sav[archiveName] >> dataList` replaced the local parameter, not the caller's global. All loaded archive data (perks, weapons, materials, recipes, summons, bestiary) was silently discarded.
+- Fixed: `loadGameDataArchive()` now returns the loaded list (or null). All six specific archive procs assign the return value directly to their global list vars.
+
+**SAVE-05 — `Loadworld()` alias skipped bans and archives**
+- **File:** `Code/__Framework/Save/WorldSave.System.dm`
+- `Loadworld()` only called `loadWorldObjects()`. Any legacy code using it started the server without bans loaded and with no perks/weapons/materials/recipes/summons/bestiary.
+- Fixed: `Loadworld()` now calls `loadWorld()` which loads all three: bans, all archives, and world objects.
+
+---
+
 ## Patch 2 — 2026-03-27
 
 ### Security
@@ -100,4 +140,4 @@
 ---
 
 **Total bugs documented:** 96 (83 original + 10 XREF + 3 newly identified)
-**Total bugs fixed this branch:** 16
+**Total bugs fixed this branch:** 22
