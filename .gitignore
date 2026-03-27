@@ -18,7 +18,8 @@
 
 # Legacy save locations (kept for backwards compatibility during migration)
 Ban Save
-Perks
+# Legacy root-level archive savefiles
+/Perks
 Weapons
 # Legacy root-level archive savefiles (not the Code/ material files)
 /Materials
