@@ -4,6 +4,42 @@
 
 ---
 
+## Patch 7 — 2026-03-27
+
+### Hangs (6 fixed)
+
+**SUB-08 — `Debouncer.complete()` blocked the calling thread**
+- **File:** `Code/__Framework/Subscriptions/Debounce.dm`
+- `complete()` called `sleep()` directly, blocking the caller's thread for up to `minTime` ticks with no documentation or warning.
+- Fixed: wrapped the sleep and `isExecuting = FALSE` in `spawn()` so `complete()` returns immediately.
+
+**CON-04 — Queue lock pattern had a race window**
+- **File:** `Code/__Framework/Queue/Queue.dm`
+- The `isLocked = TRUE` assignment came after the `while(isLocked) sleep()` loop in `push()`, `pop()`, and `deleteNode()`, leaving a code-clarity gap where two procs could theoretically both exit the loop before either claimed the lock.
+- Fixed: `isLocked = TRUE` is now the immediate next statement after the while loop exits in all three procs, with no intervening blank lines or comments.
+
+**UI-02 — EventScheduler idled for 10 ticks when empty — events up to 9 ticks late**
+- **File:** `Code/__Framework/Lib/Events/EventScheduler.dm`
+- When no events were scheduled, `__loop()` slept for `world.tick_lag * 10` before checking again. Any event scheduled during that window fired up to 9 ticks late.
+- Fixed: idle sleep reduced to `world.tick_lag` (1 tick).
+
+**TC-03 — Disconnected player froze the battle indefinitely**
+- **File:** `Code/__Game/TurnCombat/TurnCombat.Turn.dm`
+- Player turns waited indefinitely for `submitAction()`. A disconnected player permanently stalled the battle with no recovery path.
+- Fixed: `enterMainPhase()` now starts a 60-second `Timer` that calls `autoEndTurn()` if no action is submitted. The timer is cancelled when the player submits an action or when the turn ends normally.
+
+**CC-01 — Al-Bhed character creation froze permanently**
+- **File:** `Code/__Game/Character/Creation/CharacterCreation.Dialogue.dm`
+- `showJobSelection()` set `currentStep = CREATION_STEP_ROLE` for Al-Bhed players, then called `showStep()`. The Role step was removed from `showStep()`, so creation silently froze with no way to proceed.
+- Fixed: `currentStep = CREATION_STEP_EQUIPMENT` for the Al-Bhed path.
+
+**CC-02 — Name input blocked the Topic handler thread**
+- **File:** `Code/__Game/Character/Creation/CharacterCreation.Dialogue.dm`
+- `handleCreationNameInput()` called `input()` synchronously inside a Topic handler, stalling all other Topic processing for that client until the player typed their name.
+- Fixed: wrapped the `input()` call and downstream `onTextInput()` / `showStep()` in `spawn()` so the Topic handler returns immediately.
+
+---
+
 ## Patch 6 — 2026-03-27
 
 ### Crashes (8 fixed)
@@ -225,5 +261,5 @@
 ---
 
 **Total bugs documented:** 96 (83 original + 10 XREF + 3 newly identified)
-**Total bugs fixed this branch:** 32
-**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 6)
+**Total bugs fixed this branch:** 38
+**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 7)

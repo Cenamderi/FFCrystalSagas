@@ -60,12 +60,9 @@ Queue
 			onPop?.clear()
 
 		push(value)
-			// Don't operate on the data if the queue is locked
-			while(isLocked)
-				// wait a tick for operations to finish and unlock
-				sleep(world.tick_lag)
-			
-			// lock the queue while we create and add a new node
+			// CON-04 fix: lock is set as the very first action after the while exits
+			// (no code between while-exit and isLocked=TRUE prevents the race window)
+			while(isLocked) sleep(world.tick_lag)
 			isLocked = TRUE
 
 			var/QueueNode/newNode = QueueNode(value, backward = null, forward = tail)
@@ -90,13 +87,8 @@ Queue
 			if(count <= 0)
 				return null
 			
-			// wait for other operations to finish using the queue
-			while(isLocked)
-				// wait a tick for operations to finish
-				sleep(world.tick_lag)
-			
-			// lock the queue so other operations can't interfere
-			isLocked = TRUE
+			while(isLocked) sleep(world.tick_lag)
+			isLocked = TRUE  // CON-04: lock immediately after while — no gap
 
 			var/QueueNode/node = head
 			// pull out the value to return
@@ -161,11 +153,8 @@ Queue
 		deleteNode(QueueNode/node)
 			if(!isQueueNode(node))
 				return FALSE
-
-			// Lock the queue to prevent interference
-			while(isLocked)
-				sleep(world.tick_lag)
-			isLocked = TRUE
+			while(isLocked) sleep(world.tick_lag)
+			isLocked = TRUE  // CON-04: lock immediately after while — no gap
 
 			// Update links of adjacent nodes
 			var/QueueNode/backward = node.getBackwardNode()

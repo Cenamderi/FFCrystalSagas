@@ -293,7 +293,9 @@
 	if(participant:race == "Al-Bhed")
 		participant:job = "Machinist"
 		sayMoogle("As an Al-Bhed, you're a natural Machinist, kupo!")
-		currentStep = CREATION_STEP_ROLE
+		// CC-01 fix: was CREATION_STEP_ROLE which no longer exists in showStep()
+		// — Al-Bhed players were silently frozen at character creation forever.
+		currentStep = CREATION_STEP_EQUIPMENT
 		spawn(5)
 			showStep()
 		return
@@ -712,13 +714,14 @@
 	if(!creationDialogue)
 		return FALSE
 
-	// Use input() which is still blocking but works with browse chat visible
-	var/charName = input(src, "What is your character's name?", "Character Name") as text|null
-
-	if(charName)
-		creationDialogue.onTextInput(charName)
-	else
-		// Player cancelled - show prompt again
-		creationDialogue.showStep()
+	// CC-02 fix: input() blocked the Topic handler thread — wrap in spawn()
+	// so other Topic calls are not held up while the player types.
+	spawn()
+		if(!creationDialogue) return
+		var/charName = input(src, "What is your character's name?", "Character Name") as text|null
+		if(charName)
+			creationDialogue.onTextInput(charName)
+		else if(creationDialogue)
+			creationDialogue.showStep()
 
 	return TRUE

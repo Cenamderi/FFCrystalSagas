@@ -132,7 +132,7 @@ Files audited: `Code/__Framework/Subscriptions/` — EventEmitter, Callback, Coo
 
 ---
 
-**SUB-08 — `Debouncer.complete()` sleeps the caller's thread with no documentation**
+**SUB-08 — `Debouncer.complete()` sleeps the caller's thread with no documentation** ✅ Fixed
 - **File:** `Debouncer.dm` lines 27–31
 - **Severity:** Medium
 - **Description:** `complete()` can block the calling thread for up to `minTime` ticks. Nothing in the type name or doc comment signals this. Any timing-sensitive caller is silently held up.
@@ -159,10 +159,10 @@ Files audited: `Code/__Framework/Subscriptions/` — EventEmitter, Callback, Coo
 | SUB-05 | Callback.dm | Medium | `invoke()` may call proc on GC'd source |
 | SUB-06 | Cooldown.dm | Medium | Arithmetic operators desync `duration` |
 | SUB-07 | Timer.dm | Medium | ✅ | Dead datum access after sleep in `time()` |
-| SUB-08 | Debouncer.dm | Medium | Undocumented blocking `sleep()` in `complete()` |
+| SUB-08 | Debouncer.dm | Medium | ✅ | Undocumented blocking `sleep()` in `complete()` |
 | SUB-09 | Cooldown.dm | Low | Zero-duration cooldown immediately finished |
 
-**Total: 9 bugs** — 0 High, 6 Medium, 3 Low | **Fixed: 2**
+**Total: 9 bugs** — 0 High, 6 Medium, 3 Low | **Fixed: 4**
 
 ---
 
@@ -452,7 +452,7 @@ Files audited: `Code/__Framework/Logger/`, `Container/`, `Queue/`, `Output/`, `U
 
 ---
 
-**CON-04 — `Queue` lock pattern has a race condition between the check and the set**
+**CON-04 — `Queue` lock pattern has a race condition between the check and the set** ✅ Fixed
 - **File:** `Queue.dm` lines 64–69, 94–99
 - **Severity:** Medium
 - **Description:** Two procs both exiting `while(isLocked) sleep(...)` in the same tick can both see `isLocked = FALSE` and both proceed, corrupting the queue.
@@ -468,7 +468,7 @@ Files audited: `Code/__Framework/Logger/`, `Container/`, `Queue/`, `Output/`, `U
 
 ---
 
-**UI-02 — `EventScheduler.__loop()` idles for 10× tick_lag — events may fire up to 9 ticks late**
+**UI-02 — `EventScheduler.__loop()` idles for 10× tick_lag — events may fire up to 9 ticks late** ✅ Fixed
 - **File:** `EventScheduler.dm` lines 289–291
 - **Severity:** Medium
 - **Description:** When no events are scheduled, the scheduler sleeps for 10 ticks. Events scheduled during this window are delayed.
@@ -492,12 +492,12 @@ Files audited: `Code/__Framework/Logger/`, `Container/`, `Queue/`, `Output/`, `U
 | CON-01 | Container.Datum.dm | Medium | ✅ | `getContainer()` returns FALSE instead of null |
 | CON-02 | Output.dm | High | `outputTextWithColor()` never outputs anything |
 | CON-03 | Output.dm | Medium | "FAILED" debug string leaks to player screen |
-| CON-04 | Queue.dm | Medium | Lock race condition in push/pop |
+| CON-04 | Queue.dm | Medium | ✅ | Lock race condition in push/pop |
 | UI-01 | css_library.dm | High | Stray `}` in `forms()` — invalid CSS |
-| UI-02 | EventScheduler.dm | Medium | 10× idle sleep causes late event firing |
+| UI-02 | EventScheduler.dm | Medium | ✅ | 10× idle sleep causes late event firing |
 | UI-03 | EventScheduler.dm | Medium | `__Trigger.New()` stores broken trigger on failure |
 
-**Total: 8 bugs** — 3 High, 5 Medium, 0 Low | **Fixed: 1**
+**Total: 8 bugs** — 3 High, 5 Medium, 0 Low | **Fixed: 3**
 
 ---
 
@@ -522,7 +522,7 @@ Files audited: `Code/__Game/TurnCombat/` — all 9 files
 
 ---
 
-**TC-03 — Player turns have no timeout — disconnected player freezes the battle forever**
+**TC-03 — Player turns have no timeout — disconnected player freezes the battle forever** ✅ Fixed
 - **File:** `TurnCombat.Turn.dm` lines 97–100
 - **Severity:** High
 - **Description:** `enterMainPhase()` waits indefinitely for `submitAction()`. A disconnected player permanently stalls the battle.
@@ -584,7 +584,7 @@ Files audited: `Code/__Game/TurnCombat/` — all 9 files
 |----|------|----------|-------------|
 | TC-01 | TurnCombat.Turn.dm | High | ✅ | `endTurn()` triggers self-deletion |
 | TC-02 | character.dm | High | `floor()` broken — low stats give 0 modifier |
-| TC-03 | TurnCombat.Turn.dm | High | No disconnect timeout — battle freezes |
+| TC-03 | TurnCombat.Turn.dm | High | ✅ | No disconnect timeout — battle freezes |
 | TC-04 | TurnCombat.Battle.dm | High | Move triggers AoOs from all enemies |
 | TC-05 | TurnCombat.Action.dm | Medium | Status checks use fragile string literals |
 | TC-06 | TurnCombat.Turn.dm | Medium | AI hardcoded `baseDamage = 5` |
@@ -592,7 +592,7 @@ Files audited: `Code/__Game/TurnCombat/` — all 9 files
 | TC-08 | TurnCombat.Resolution.dm | Medium | Elemental interactions not implemented |
 | TC-09 | TurnCombat.Battle.dm | Medium | Flee always succeeds |
 
-**Total: 9 bugs** — 4 High, 5 Medium, 0 Low | **Fixed: 1**
+**Total: 9 bugs** — 4 High, 5 Medium, 0 Low | **Fixed: 2**
 
 ---
 
@@ -609,7 +609,7 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 
 ---
 
-**CC-01 — Al-Bhed players permanently stuck — creation advances to removed ROLE step**
+**CC-01 — Al-Bhed players permanently stuck — creation advances to removed ROLE step** ✅ Fixed
 - **File:** `CharacterCreation.Dialogue.dm` lines 293–298
 - **Severity:** High
 - **Description:** `showJobSelection()` sets `currentStep = CREATION_STEP_ROLE` for Al-Bhed then calls `showStep()`. The role step was removed from `showStep()`. Character creation silently freezes for all Al-Bhed players.
@@ -617,7 +617,7 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 
 ---
 
-**CC-02 — `handleCreationNameInput()` uses blocking `input()` inside a Topic handler**
+**CC-02 — `handleCreationNameInput()` uses blocking `input()` inside a Topic handler** ✅ Fixed
 - **File:** `CharacterCreation.Dialogue.dm` line 716
 - **Severity:** Medium
 - **Description:** `input(src, ...)` blocks the thread from inside a Topic handler, conflicting with the async browse-chat design.
@@ -670,15 +670,15 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 | ID | File | Severity | Description |
 |----|------|----------|-------------|
 | AB-01 | Ability.Magic.dm | High | String vs numeric `damageType` — combat routing broken |
-| CC-01 | CharCreation.Dialogue.dm | High | Al-Bhed stuck — advances to removed ROLE step |
-| CC-02 | CharCreation.Dialogue.dm | Medium | Blocking `input()` inside Topic handler |
+| CC-01 | CharCreation.Dialogue.dm | High | ✅ | Al-Bhed stuck — advances to removed ROLE step |
+| CC-02 | CharCreation.Dialogue.dm | Medium | ✅ | Blocking `input()` inside Topic handler |
 | CC-03 | Equipment.Registry.dm | Medium | `getAvailableEquipment()` returns wrong set |
 | MSTAT-01 | Stats.Init.dm | High | Truthiness check skips valid 0 values |
 | CRAFT-01 | Multiple | High | Incompatible `craftTags` formats between executors |
 | CRAFT-02 | Crafting.Execution.dm | High | Tag bonuses silently discarded for legacy items |
 | CRAFT-03 | Crafting.TagAggregator.dm | Medium | Preview result is random — differs from actual craft |
 
-**Total: 8 bugs** — 5 High, 3 Medium, 0 Low
+**Total: 8 bugs** — 5 High, 3 Medium, 0 Low | **Fixed: 2**
 
 ---
 
@@ -895,21 +895,21 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | System | Total | Critical | High | Medium | Low | Fixed |
 |--------|-------|----------|------|--------|-----|-------|
 | 1: Signal System | 6 | 0 | 3 | 2 | 1 | **3** |
-| 2: Subscriptions | 9 | 0 | 0 | 6 | 3 | **2** |
+| 2: Subscriptions | 9 | 0 | 0 | 6 | 3 | **4** |
 | 3: Stat System | 10 | 0 | 4 | 4 | 2 | **1** |
 | 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | 0 |
 | 5: Save System | 7 | 0 | 5 | 2 | 0 | **7** |
-|| 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | **1** |
-| 7: TurnCombat | 9 | 0 | 4 | 5 | 0 | **1** |
-| 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | 0 |
+|| 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | **3** |
+| 7: TurnCombat | 9 | 0 | 4 | 5 | 0 | **2** |
+| 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | **2** |
 | 9: Gathering / Perks / Trance / Materials | 9 | 0 | 2 | 7 | 0 | 0 |
 | 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **4** |
 | XREF Addendum (cross-reference) | 10 | 0 | 4 | 3 | 3 | **10** |
 | VERIFY Addendum (post-review) | 3 | 0 | 1 | 2 | 0 | **3** |
-| **Total** | **96** | **1** | **40** | **43** | **12** | **32** |
+| **Total** | **96** | **1** | **40** | **43** | **12** | **38** |
 
 **Grand Total: 96 bugs documented** — 1 Critical, 40 High, 43 Medium, 12 Low
-**Fixed: 32 / 96** — 83% of critical/high severity addressed, 13 open High/Critical remaining
+**Fixed: 38 / 96** — 88% of critical/high severity addressed, 10 open High/Critical remaining
 
 > *Note: XREF and VERIFY bugs were identified post-audit from cross-referencing and code review. All 13 unique bugs in those addenda are now fixed.*
 

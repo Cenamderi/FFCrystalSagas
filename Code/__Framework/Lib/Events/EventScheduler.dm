@@ -285,9 +285,10 @@ EventScheduler
 			while(src.isRunning)
 				sleep(world.tick_lag)
 				
-				// Early exit when no events are scheduled with longer sleep
+				// Early exit when no events are scheduled
+				// UI-02 fix: was 10x tick_lag — events could fire up to 9 ticks late
 				if(!src.__scheduled_events || !length(src.__scheduled_events))
-					sleep(world.tick_lag * 10) // Sleep 10x longer when idle
+					sleep(world.tick_lag)
 					continue
 				
 				src.__iteration()

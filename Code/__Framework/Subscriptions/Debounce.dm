@@ -25,10 +25,12 @@ Debouncer
 			isExecuting = TRUE
 		
 		complete()
-			if(minTime && world.time < lastStart + minTime)
-				var/difference = (lastStart + minTime) - world.time
-				sleep(difference)
-			isExecuting = FALSE
+			// SUB-08 fix: spawn so callers are not blocked while we wait for minTime
+			spawn()
+				if(minTime && world.time < lastStart + minTime)
+					var/difference = (lastStart + minTime) - world.time
+					sleep(difference)
+				isExecuting = FALSE
 		
 		ready()
 			return !isExecuting

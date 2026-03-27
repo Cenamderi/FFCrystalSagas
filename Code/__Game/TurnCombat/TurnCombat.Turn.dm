@@ -24,6 +24,8 @@
 	var/isComplete = FALSE
 	/// Actions executed this turn (for log/replay)
 	var/list/actionsExecuted
+	/// TC-03: auto-end timer for player turns (cancels on action submit or turn end)
+	var/Timer/turnTimeoutTimer
 
 /datum/TurnHandler/New(var/datum/TurnBattle/ownerBattle, var/datum/TurnCombatant/turnCombatant)
 	. = ..()
@@ -96,8 +98,11 @@
 	// For AI combatants, execute AI logic
 	if(!combatant.isPlayerControlled)
 		processAITurn()
+		return
 
-	// Player turns wait for submitAction() calls from the UI
+	// TC-03 fix: start a 60-second timeout so a disconnected player
+	// can't freeze the battle forever waiting for submitAction().
+	turnTimeoutTimer = Timer(60, 0, Callback("autoEndTurn", src))
 
 /// Process end-of-turn phase
 /datum/TurnHandler/proc/processEndPhase()
@@ -109,8 +114,17 @@
 
 	endTurn()
 
+/// Auto-end turn when the player timeout fires (TC-03)
+/datum/TurnHandler/proc/autoEndTurn()
+	if(!isComplete)
+		endTurn()
+
 /// Finalize the turn
 /datum/TurnHandler/proc/endTurn()
+	// TC-03: cancel timeout if still running
+	if(turnTimeoutTimer)
+		turnTimeoutTimer.cancel()
+		turnTimeoutTimer = null
 	combatant.isTakingTurn = FALSE
 	isComplete = TRUE
 
@@ -133,6 +147,10 @@
 		return
 	if(!action.canUse(combatant))
 		return
+	// TC-03: player acted — cancel the auto-end timeout
+	if(turnTimeoutTimer)
+		turnTimeoutTimer.cancel()
+		turnTimeoutTimer = null
 
 	// Execute the action through the resolution system
 	executeAction(action, targets)
