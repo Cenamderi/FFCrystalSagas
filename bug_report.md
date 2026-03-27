@@ -911,3 +911,114 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 ---
 
 *Fantasy United / Crystal Sagas — Bug Report | Branch: `Fantasy-United` | Auditor: Oz | Date: 2026-03-27*
+
+---
+
+## Addendum — Cross-Reference Findings (from crystal-sagas audit)
+**Date:** March 27, 2026 | Source: cross-reference against `crystal-sagas` codebase audit
+
+The following bugs were identified by cross-referencing the `crystal-sagas` bug audit against this codebase. None were previously documented here. All have been fixed in commit `9a68db0`.
+
+> **Note:** CHAT-01 (webhook token), ADMIN-02 (CreateFastTravel permission), and ADMIN-03 (WorldAnnounce AuditLog) were already documented in System 10 and are included in the fix commit.
+
+---
+
+**XREF-01 — `testobj()` and `testperks()` debug verbs accessible to all players**
+- **File:** `Code/PlayerCommands.dm` lines 15–24
+- **Severity:** Medium
+- **Description:** Both verbs are on the base `mob` type with no admin check. Any player can call `testobj()` (creates a screen object) or `testperks()` (broadcasts the perk database count to the world via `world<<output`). Development artifacts never removed.
+- **Fix:** Remove both verbs. ✅ Fixed in `9a68db0`.
+
+---
+
+**XREF-02 — Fast Travel: `CRASH()` kills the entire server for a missing destination turf**
+- **File:** `Code/Fast Travel.dm` lines 17–19
+- **Severity:** High
+- **Description:** When a `Destinationflag` has no valid turf, `CRASH("couldn't find dest turf for fast travel")` terminates the server process for all connected players. A single misconfigured map object can take the server down.
+- **Fix:** Replaced with a graceful `alert()` + `return`. ✅ Fixed in `9a68db0`.
+
+---
+
+**XREF-03 — Fast Travel: `canAfford()` called before null check — crashes on input cancel**
+- **File:** `Code/Fast Travel.dm` lines 11–15
+- **Severity:** High
+- **Description:** `if(!usr.canAfford(place.travelprice))` runs before `if(place==null)`. If the player cancels the destination input dialog, `place` is null and `place.travelprice` causes a runtime crash. Unique to this codebase — the crystal-sagas version checked null first.
+- **Fix:** Moved `if(place==null) return` before the `canAfford` call. ✅ Fixed in `9a68db0`.
+
+---
+
+**XREF-04 — Fast Travel: Gil deducted after `force_move` — free travel on error**
+- **File:** `Code/Fast Travel.dm` line 21
+- **Severity:** Low
+- **Description:** `usr.force_move(dest_turf)` runs before `usr.spendMoney(place.travelprice)`. If any error occurs after the teleport, the player travels for free.
+- **Fix:** Moved `spendMoney()` before `force_move()`. ✅ Fixed in `9a68db0`.
+
+---
+
+**XREF-05 — Moogle Shop: `moogleadjust=1.2` creates Gil from nothing**
+- **File:** `Code/Gathering.dm` line 71
+- **Severity:** High
+- **Description:** `src.storedmon += adjprice * moogleadjust` credits the seller 120% of the purchase price. The buyer pays 100 Gil; the seller receives 120 Gil. 20% extra Gil is created on every Moogle Shop transaction.
+- **Fix:** Changed `moogleadjust` to `1.0`. ✅ Fixed in `9a68db0`.
+
+---
+
+**XREF-06 — Moogle Shop and Shoptable: item quantity dupe on partial purchase**
+- **File:** `Code/Gathering.dm` lines 214–216; `Code/Playershops.dm` lines 221–223
+- **Severity:** High
+- **Description:** When buying a partial quantity of a stackable item, `copyatom(choice)` is called *after* `choice.amount -= numba`. The copy carries the post-decrement shop quantity rather than the purchased quantity. Buying 1 from a stack of 100 gives the buyer 99 items.
+- **Fix:** `copyatom()` now runs before the decrement; `no.amount = numba` is set explicitly. ✅ Fixed in `9a68db0`.
+
+---
+
+**XREF-07 — Moogle Shop and Shoptable: crash on Remove Stock cancel**
+- **File:** `Code/Gathering.dm` line 131; `Code/Playershops.dm` line 141
+- **Severity:** Medium
+- **Description:** Both Remove Stock prompts use `input(...) as null|anything` but immediately access `choice.craftingmaterialtrue` with no null guard. Cancelling the dialog crashes.
+- **Fix:** Added `if(!choice) return` guards in both locations. ✅ Fixed in `9a68db0`.
+
+---
+
+**XREF-08 — Moogle Shop Remove Money message uses bare `storedmon` instead of `src.storedmon`**
+- **File:** `Code/Gathering.dm` line 156
+- **Severity:** Low
+- **Description:** `"[usr.name] collects [storedmon] from the shoptable"` — bare `storedmon` resolves to null/0, not the actual stored amount.
+- **Fix:** Changed to `[src.storedmon]`. ✅ Fixed in `9a68db0`.
+
+---
+
+**XREF-09 — Moogle Shop and Shoptable: typo `"an ian item"` in Remove Stock prompt**
+- **File:** `Code/Gathering.dm` line 130; `Code/Playershops.dm` line 140
+- **Severity:** Low
+- **Description:** Input prompt reads `"Choose an ian item to reacquire."` — `"ian"` is a typo.
+- **Fix:** Changed to `"Choose an item to reacquire."` in both. ✅ Fixed in `9a68db0`.
+
+---
+
+**XREF-10 — Admin report grid: `row2` used for columns 2 & 3 of solved reports — always targets row 0**
+- **File:** `Code/Administration.dm` lines 84–87
+- **Severity:** Medium
+- **Description:** Solved reports output column 1 via `row` (correctly incremented) but columns 2 (`solvedby`) and 3 (`solvedate`) both use `row2`. `row2` is only incremented in the unsolved block, so it stays at 0 for all solved entries. Every solved report's solver and solve-date are written to row 0, overwriting each other.
+- **Fix:** Change `[row2]` to `[row]` for columns 2 and 3 in the solved block.
+- **Status:** ⚠️ **Not yet fixed** — identified but not included in `9a68db0`.
+
+---
+
+## Addendum Summary
+
+| ID | File | Severity | Status | Description |
+|----|------|----------|--------|-------------|
+| XREF-01 | PlayerCommands.dm | Medium | ✅ Fixed | testobj/testperks debug verbs accessible to all |
+| XREF-02 | Fast Travel.dm | High | ✅ Fixed | CRASH() kills server for missing destination turf |
+| XREF-03 | Fast Travel.dm | High | ✅ Fixed | canAfford before null check — crashes on cancel |
+| XREF-04 | Fast Travel.dm | Low | ✅ Fixed | Gil deducted after teleport |
+| XREF-05 | Gathering.dm | High | ✅ Fixed | moogleadjust=1.2 Gil creation exploit |
+| XREF-06 | Gathering.dm, Playershops.dm | High | ✅ Fixed | Item quantity dupe on partial shop purchase |
+| XREF-07 | Gathering.dm, Playershops.dm | Medium | ✅ Fixed | Null crash on Remove Stock cancel |
+| XREF-08 | Gathering.dm | Low | ✅ Fixed | bare storedmon in Remove Money message |
+| XREF-09 | Gathering.dm, Playershops.dm | Low | ✅ Fixed | Typo "an ian item" in Remove Stock prompt |
+| XREF-10 | Administration.dm | Medium | ⚠️ Open | row2 counter — solved report metadata always at row 0 |
+
+**Addendum total: 10 bugs** — 4 High, 3 Medium, 3 Low (9 fixed, 1 open)
+
+**Grand Total including Addendum: 93 bugs** — 1 Critical, 39 High, 41 Medium, 12 Low
