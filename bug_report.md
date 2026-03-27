@@ -906,13 +906,13 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **11** |
 | XREF Addendum (cross-reference) | 10 | 0 | 4 | 3 | 3 | **10** |
 | VERIFY Addendum (post-review) | 3 | 0 | 1 | 2 | 0 | **3** |
-| Deep Audit Pass 2 | 12 | 0 | 0 | 4 | 8 | **12** |
-| **Total** | **108** | **1** | **40** | **55** | **24** | **108** |
+| Deep Audit Pass 2 | 7 | 0 | 0 | 2 | 5 | **7** |
+| **Total** | **103** | **1** | **40** | **45** | **17** | **103** |
 
-**Grand Total: 108 bugs documented** — 1 Critical, 40 High, 55 Medium, 24 Low
-**Fixed: 108 / 108** — all bugs resolved
+**Grand Total: 103 bugs documented** — 1 Critical, 40 High, 45 Medium, 17 Low
+**Fixed: 103 / 103** — all bugs resolved
 
-> *Note: All previously stale summary table counts have been reconciled. Deep Audit Pass 2 findings (Patch 12) are documented in the addendum below.*
+> *Note: All previously stale summary table counts have been reconciled. Deep Audit Pass 2 findings (Patch 13) are documented in the addendum below.*
 
 ---
 
@@ -1062,7 +1062,7 @@ Three bugs identified during verification of the previous fix commit that were e
 ## Addendum — Deep Audit Pass 2 Findings (Patch 12)
 **Date:** March 27, 2026 | Source: 2-pass re-audit of all 10 systems
 
-Twelve additional bugs found during the second deep audit pass. All fixed.
+Seven new bugs found during the second deep audit pass. All fixed. (Note: SIG-06, SUB-09, STAT-08, STAT-10 were already counted in the original 96 and are now marked fixed.)
 
 ---
 
@@ -1134,6 +1134,6 @@ Twelve additional bugs found during the second deep audit pass. All fixed.
 | AUDIT-06 | PerkEffectHandlers.dm | Medium | ✅ Fixed | PERK-01 regression in 10 generic perks |
 | AUDIT-07 | PerkEffectHandlers.dm | Low | ✅ Fixed | `del(summon)` in Necromancer handler |
 
-**Pass 2 total: 7 bugs found — 4 Medium, 5 Low | All fixed**
+**Pass 2 total: 7 new bugs found — 2 Medium, 5 Low | All fixed**
 
 > *Additional observations (not tracked as bugs — pending future work): TC-04 `isInMeleeRange()` is a stub returning TRUE pending grid system implementation; TC-05 `hasStatusEffectOfType()` was added but call sites in `canUse()` and `calculateInitiativeModifier()` still use legacy string-based `hasStatusEffect()`.*
