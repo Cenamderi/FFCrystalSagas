@@ -388,8 +388,10 @@ mob
 					chatTo(usr, "<font color=[src.textcolor]><font size = 0.5>Nuh uh uh</font>", "ooc")
 					return
 				for(var/mob/M in world)
+					// ADMIN-01 fix: was return — exited the entire proc on the first NPC or
+					// clientless mob, so ManageAdmins never showed the level input to anyone.
 					if(!M.client)
-						return
+						continue
 					M.adminlv = input("What level admin would you like to make this person? Remember 0 = no admin.") as num
 					var/text = "[usr.key] changed [M.key]'s admin level to [M.adminlv]"
 					Adminlog(text)

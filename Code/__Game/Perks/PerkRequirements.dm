@@ -4,11 +4,13 @@
  */
 
 /**
+ * PERK-02 fix: these functions use INVERTED semantics — TRUE = FAIL, FALSE = PASS.
+ * Use the meetsPerk*Requirement() wrappers below for intuitive TRUE=pass semantics.
+ */
+
+/**
  * Checks if a mob meets the stat requirements for a perk
- * @param perk - The perk to check
- * @param target - The mob to check against
- * @param statType - The stat type to check (1=CON, 2=STR, 3=WIS, 4=DEX, 5=CHA)
- * @return TRUE if requirements NOT met, FALSE if met (legacy behavior)
+ * @return TRUE if requirements NOT met, FALSE if met (inverted — see PERK-02)
  */
 /proc/checkPerkStatRequirement(var/obj/perk/perk, var/mob/target, var/statType as num) as num
 	if(!istype(perk) || !ismob(target))
@@ -57,6 +59,26 @@
 				return TRUE
 
 	return FALSE
+
+// ============================================================================
+// PERK-02 fix: wrapper functions with correct (non-inverted) semantics
+// ============================================================================
+
+/// TRUE if mob MEETS the stat requirement (intuitive semantics)
+/proc/meetsPerkStatRequirement(var/obj/perk/perk, var/mob/target, var/statType as num) as num
+	return !checkPerkStatRequirement(perk, target, statType)
+
+/// TRUE if mob MEETS the magic requirement
+/proc/meetsPerkMagicRequirement(var/obj/perk/perk, var/mob/target) as num
+	return !checkPerkMagicRequirement(perk, target)
+
+/// TRUE if mob MEETS the job requirement
+/proc/meetsPerkJobRequirement(var/obj/perk/perk, var/mob/target) as num
+	return !checkPerkJobRequirement(perk, target)
+
+/// TRUE if mob MEETS the rank requirement
+/proc/meetsPerkRankRequirement(var/obj/perk/perk, var/mob/target) as num
+	return !checkPerkRankRequirement(perk, target)
 
 /**
  * Converts a rank letter to a numeric value

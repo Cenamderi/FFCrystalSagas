@@ -84,8 +84,9 @@ GLOBAL_DATUM_INIT(equipment_registry, /datum/equipment_registry, new)
 	var/list/available = list()
 	for(var/eqName in equipment)
 		var/datum/equipment_data/eq = equipment[eqName]
-		// Filter out equipment player already has proficiency in
-		if(!(eq.weaponType in P.weapontypes))
+		// CC-03 fix: was !(eq.weaponType in P.weapontypes) which returned equipment the
+		// player is NOT proficient with — the exact opposite of what the name implies.
+		if(eq.weaponType in P.weapontypes)
 			available += eq
 	return available
 

@@ -68,7 +68,9 @@
  * signal handlers will be called with (raising, ...) where raising is just us, and ... are additional args provided for the signal.
  */
 /datum/proc/raise_signal(sigtype, ...)
-	var/list/datums = signals_lookup?[sigtype]
+	// SIG-04 fix: snapshot the list before iterating so mid-dispatch unregister() calls
+	// can't modify the live reference and skip handlers.
+	var/list/datums = signals_lookup?[sigtype]?.Copy()
 	if(!datums)
 		return
 	var/list/argv = args.Copy(2)

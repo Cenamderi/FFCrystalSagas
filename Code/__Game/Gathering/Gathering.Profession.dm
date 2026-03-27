@@ -254,6 +254,9 @@
 			return GATHER_PROF_HUNTING
 		if(GATHERING_SKILL_FISHING)
 			return GATHER_PROF_FISHING
+		// GATH-01 fix: Sifting had no case and fell through to Mining
+		if(GATHERING_SKILL_SIFTING)
+			return GATHER_PROF_SIFTING
 	return GATHER_PROF_MINING
 
 // =============================================================================

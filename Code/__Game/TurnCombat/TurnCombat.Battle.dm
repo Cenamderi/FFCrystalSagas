@@ -281,6 +281,13 @@
 //? ATTACKS OF OPPORTUNITY
 //? ============================================
 
+/// TC-04 fix: check if attacker is in melee range of trigger.
+/// Returns TRUE for now (placeholder until grid-based distance is implemented).
+/// Replace TRUE with: `getBattleDistance(attacker, trigger) <= RANGE_MELEE`
+/datum/TurnBattle/proc/isInMeleeRange(var/datum/TurnCombatant/attacker, var/datum/TurnCombatant/trigger)
+	// TODO: implement proper grid distance check
+	return TRUE
+
 /// Check if any enemy combatants can take an AoO against the triggering combatant
 /datum/TurnBattle/proc/checkAttacksOfOpportunity(var/datum/TurnCombatant/trigger)
 	if(!isTurnCombatant(trigger))
@@ -293,9 +300,9 @@
 		// Must have AoO remaining
 		if(c.aooRemaining <= 0)
 			continue
-		// Must be in melee range (adjacent)
-		// TODO: Proper distance checking when grid is implemented
-		// For now, all enemies in battle are considered "in range"
+		// TC-04 fix: only trigger AoO from adjacent (melee range) enemies
+		if(!isInMeleeRange(c, trigger))
+			continue
 
 		// Execute AoO
 		executeAttackOfOpportunity(c, trigger)

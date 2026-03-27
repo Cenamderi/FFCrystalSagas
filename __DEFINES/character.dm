@@ -41,7 +41,9 @@
 //? Useful Macros
 #define clamp(value, low, high) min(max(value, low), high)
 #define ceil(x) (-round(-(x)))
-#define floor(x) round(x)
+// TC-02 fix: was round(x) which rounds to nearest, not floor.
+// floor(-0.5) should be -1 but round(-0.5) = 0. This affected all combat modifiers.
+#define floor(x) (round((x) - 0.5))
 #define ismovable(o) istype(o, /atom/movable)
 
 //? Equipment Slots (matching body parts)

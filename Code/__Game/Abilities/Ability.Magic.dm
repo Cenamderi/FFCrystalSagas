@@ -7,7 +7,9 @@
 
 /obj/Ability/Magic
 	category = "Magic"
-	damageType = "magical"
+	// AB-01 fix: was string "magical" — base type declares damageType as DAMAGE_TYPE_PHYSICAL (0).
+	// String vs numeric comparisons always fail in combat routing.
+	damageType = DAMAGE_TYPE_MAGICAL
 	scalingStat = "INT"
 	icon = 'Icons/Perk/GeneralMagic.png'
 

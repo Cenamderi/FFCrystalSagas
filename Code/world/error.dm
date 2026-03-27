@@ -27,11 +27,14 @@ GLOBAL_LIST_INIT_INPLACE(runtime_skipping, global.runtime_skipping || list())
 
 	// + = until then, 0 or below = amount so far
 	if(global.runtime_skipping[identifier] > 0)
+		// INFRA-02 fix: inner if/else branches were swapped.
+		// identifier > world.time means skip window is still ACTIVE — should skip.
+		// identifier <= world.time means window EXPIRED — should reset and dump.
 		if(global.runtime_skipping[identifier] > world.time)
+			skipping = TRUE
+		else
 			global.runtime_skipping[identifier] = 0
 			dump_skip = TRUE
-		else
-			skipping = TRUE
 	else
 		global.runtime_skipping[identifier] = global.runtime_skipping[identifier] - 1
 		if((-global.runtime_skipping[identifier]) > RUNTIME_SKIP_THRESHOLD)

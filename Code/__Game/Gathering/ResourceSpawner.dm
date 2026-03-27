@@ -559,8 +559,9 @@ GLOBAL_DATUM(resource_spawner, /datum/resource_spawner)
 		if(T.density)
 			continue
 
-		// Skip distance check most of the time for performance (only check 20% of attempts)
-		if(prob(20) && isTooCloseToNodes(T, config.nodeType))
+		// GATH-03 fix: was prob(20) && isTooCloseToNodes(...) — the gate meant
+		// only 1 in 5 placements checked distance, causing heavy node clustering.
+		if(isTooCloseToNodes(T, config.nodeType))
 			continue
 
 		// Determine which variant to spawn

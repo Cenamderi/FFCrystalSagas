@@ -72,7 +72,10 @@ StatPool
 			maxValue = newMaxValue
 			maxValueEmitter.notify()
 			if(matchChange)
-				var/difference = oldMaxValue / newMaxValue
+				// STAT-04 fix: was oldMaxValue/newMaxValue (backwards ratio)
+				// e.g. max 100→200: old=100, new=200, correct ratio = 200/100 = 2.0 (value doubles)
+				if(newMaxValue == 0) return  // zero-divide guard
+				var/difference = newMaxValue / oldMaxValue
 				value *= difference
 				valueEmitter.notify()
 

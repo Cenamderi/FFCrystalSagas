@@ -7,7 +7,8 @@
 
 /obj/Ability/Weapon
 	category = "Weapon"
-	damageType = "physical"
+	// AB-01 fix: was string "physical" — use numeric constant to match combat routing.
+	damageType = DAMAGE_TYPE_PHYSICAL
 	scalingStat = "STR"
 	icon = 'Icons/Perk/GeneralWeapon.png'
 

@@ -4,7 +4,9 @@ Service/PoolService
 
 	proc
 		getPool(poolType)
-			if(!isPool(poolType))
+			// POOL-01 fix: was isPool(poolType) which checks a TYPE PATH, always FALSE.
+			// Must check the stored INSTANCE to know if one already exists.
+			if(!isPool(pools[poolType]))
 				addPool(poolType, new poolType())
 			return pools[poolType]
 		

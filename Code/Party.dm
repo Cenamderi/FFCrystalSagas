@@ -11,15 +11,17 @@ obj
 		icon='Icons/Items/Linkshell.png'
 		DblClick()
 			var/list/choices=list("Description")
-			if(usr==src.leader)
+			// PARTY-01 fix: was usr == src.leader which compared a mob object to a name string
+			if(usr.key==src.leader)
 				choices+="Change Leader"
 			var/choice=input("What would you like to do?") as anything in choices
 			switch(choice)
 				if("Description")
 					alert(usr,"[src.desc]")
 				if("Change Leader")
-					var/lchoice=input("Who would you like to give leadership?") as anything in src.members
-					src.leader=lchoice
+					var/mob/lchoice=input("Who would you like to give leadership?") as anything in src.members
+					// PARTY-01 fix: store key not mob reference (mob names can change)
+					src.leader=lchoice.key
 
 
 mob
@@ -34,7 +36,8 @@ mob
 						var/pname="[usr.name] Party"
 						newparty.name=pname
 						newparty.partyID=pname
-						newparty.leader=usr.name
+						// PARTY-01 fix: store key not name — names can change; key is stable
+						newparty.leader=usr.key
 						newparty.members+=usr
 						usr.partyID=pname
 						usr.inparty=1

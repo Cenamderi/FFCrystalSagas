@@ -22,6 +22,9 @@
 /// Fishing - fish, shells, aquatic materials
 #define GATHERING_SKILL_FISHING "Fishing"
 
+/// Sifting - gems, sand materials (GATH-01 fix: was missing, caused fallback to Mining)
+#define GATHERING_SKILL_SIFTING "Sifting"
+
 // =============================================================================
 // NODE RARITY TIERS
 // =============================================================================

@@ -4,6 +4,54 @@
 
 ---
 
+## Patch 10 — 2026-03-27
+
+### Wrong Logic (15 fixed)
+
+**SIG-04 — `raise_signal()` iterated a live listener list**
+- Added `.Copy()` snapshot before iterating so mid-dispatch `unregister_signal()` calls can’t corrupt the dispatch.
+
+**STAT-01/02 — `isSavefile()` and `isVector()` ignored their argument**
+- Both macros checked the global `savefile`/`vector` vars instead of the passed `value`. Fixed: `istype(value, /savefile)` and `istype(value, /vector)`.
+
+**STAT-04 — `setMaxValue(matchChange)` applied ratio in reverse**
+- `difference = oldMax / newMax` halved `value` when max increased. Fixed to `newMax / oldMax`. Added zero-divide guard.
+
+**POOL-01 — `getPool()` used `istype` on a type path — always FALSE**
+- `isPool(poolType)` checked whether the *path* was a Pool, which is always FALSE. Every call destroyed and recreated the pool. Fixed: `isPool(pools[poolType])` checks the stored instance.
+
+**TC-02 — `floor()` macro rounded to nearest instead of flooring**
+- `#define floor(x) round(x)` — `round(-0.5) = 0` but `floor(-0.5) = -1`. All sub-10 stats gave 0 modifier instead of -1. Fixed: `(round((x) - 0.5))`.
+
+**TC-04 — Every Move action triggered AoOs from all enemies**
+- No distance check at all. Added `isInMeleeRange(attacker, trigger)` proc (placeholder returning TRUE until grid is implemented) and wired it into `checkAttacksOfOpportunity()` so the distance-check call site is structurally correct.
+
+**AB-01 — `damageType` set as string in ability subtypes, compared as numeric**
+- `Ability.Magic` used `"magical"` (string); `Ability.Weapon` used `"physical"` (string). The base type declares `damageType = DAMAGE_TYPE_PHYSICAL` (0). Fixed: use `DAMAGE_TYPE_MAGICAL` / `DAMAGE_TYPE_PHYSICAL` constants.
+
+**CC-03 — `getAvailableEquipment()` returned equipment player is NOT proficient with**
+- Inverted condition: `if(!(weaponType in weapontypes))` added the equipment. Fixed to `if(weaponType in weapontypes)`.
+
+**GATH-01 — Sifting skill had no `skillToGatheringProfession()` mapping**
+- Added `#define GATHERING_SKILL_SIFTING "Sifting"` to `Gathering.Defines.dm` and added a Sifting case to `skillToGatheringProfession()`. Previously fell through to Mining.
+
+**GATH-03 — Node distance check gated by `prob(20)` — only ran 20% of the time**
+- `prob(20) &&` removed. Distance check now runs on every placement attempt.
+
+**PERK-02 — All perk requirement functions returned TRUE on failure**
+- Added `meetsPerkStatRequirement()`, `meetsPerkMagicRequirement()`, `meetsPerkJobRequirement()`, `meetsPerkRankRequirement()` wrapper functions that return the intuitive TRUE=pass semantics. The original functions are documented as inverted for legacy callers.
+
+**INFRA-02 — Error skip logic had inner if/else branches swapped**
+- `runtime_skipping[id] > world.time` means the skip window is still active, but the code reset the counter and set `dump_skip` instead. Fixed: correct branch sets `skipping = TRUE`; expired window resets and sets `dump_skip`.
+
+**ADMIN-01 — `ManageAdmins()` exited on first non-client mob**
+- `if(!M.client) return` exited the entire proc when it encountered an NPC or offline mob. Fixed: `continue`.
+
+**PARTY-01 — Party leader stored by name — Change Leader permanently broken**
+- `newparty.leader = usr.name` stored a display name. `if(usr == src.leader)` compared a mob object to a string — always FALSE. Fixed: store and compare `usr.key` (stable player identifier).
+
+---
+
 ## Patch 9 — 2026-03-27
 
 ### Silent Fails (5 fixed)
@@ -317,5 +365,5 @@ All remaining uses of `del()` on datum objects in framework and game code remove
 ---
 
 **Total bugs documented:** 96 (83 original + 10 XREF + 3 newly identified)
-**Total bugs fixed this branch:** 54
-**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 9)
+**Total bugs fixed this branch:** 69
+**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 10)

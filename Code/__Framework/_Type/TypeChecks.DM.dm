@@ -23,8 +23,10 @@
 #define isPixloc(value) istype(value, /pixloc)
 #define isQuery(value) istype(value, /database/query)
 #define isRegex(value) istype(value, /regex)
-#define isSavefile(value) istype(savefile, /savefile)
+// STAT-01 fix: was istype(savefile, /savefile) — checked global, ignored argument
+#define isSavefile(value) istype(value, /savefile)
 #define isSound(value) istype(value, /sound)
 #define isTurf(value) isturf(value)
 #define isType(value, type) istype(value, type)
-#define isVector(value) istype(vector, /vector)
+// STAT-02 fix: was istype(vector, /vector) — checked global, ignored argument
+#define isVector(value) istype(value, /vector)

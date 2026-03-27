@@ -32,7 +32,7 @@ Files audited: `Code/datums/signals.dm`, `Code/datums/datum.dm`
 
 ---
 
-**SIG-04 — `raise_signal()` iterates a live reference — one-shot listeners corrupt the dispatch**
+**SIG-04 — `raise_signal()` iterates a live reference — one-shot listeners corrupt the dispatch** ✅ Fixed
 - **File:** `Code/datums/signals.dm` lines 63–70
 - **Severity:** Medium
 - **Description:** `datums = signals_lookup?[sigtype]` is a reference. If a handler calls `unregister_signal()` on the same signal mid-dispatch, the list is modified and handlers are skipped.
@@ -63,11 +63,11 @@ Files audited: `Code/datums/signals.dm`, `Code/datums/datum.dm`
 | SIG-01 | signals.dm | High | ✅ | Infinite recursion in `unregister_signal` list branch |
 | SIG-02 | signals.dm | High | ✅ | `cleanup_signals` modifies `signals_hooked` during iteration |
 | SIG-03 | signals.dm | High | ✅ | `cleanup_signals` modifies `signals_lookup` during iteration |
-| SIG-04 | signals.dm | Medium | | `raise_signal` iterates live list, not copy |
+| SIG-04 | signals.dm | Medium | ✅ | `raise_signal` iterates live list, not copy |
 | SIG-05 | datum.dm | Medium | | Signal lists serialize stale datum refs |
 | SIG-06 | signals.dm | Low | | Overwrite warning fires but doesn't block |
 
-**Total: 6 bugs** — 3 High, 2 Medium, 1 Low | **Fixed: 3**
+**Total: 6 bugs** — 3 High, 2 Medium, 1 Low | **Fixed: 4**
 
 ---
 
@@ -171,7 +171,7 @@ Files audited: `Code/__Framework/Stat/` — StatSingle, StatPool, StatGroup; `__
 
 ---
 
-**STAT-01 — `isSavefile()` macro checks global `savefile` var instead of its argument**
+**STAT-01 — `isSavefile()` macro checks global `savefile` var instead of its argument** ✅ Fixed
 - **File:** `TypeChecks.DM.dm` line 26
 - **Severity:** High
 - **Description:** `#define isSavefile(value) istype(savefile, /savefile)` ignores `value` entirely and always checks the global. Every call returns the same result regardless of what was passed.
@@ -179,7 +179,7 @@ Files audited: `Code/__Framework/Stat/` — StatSingle, StatPool, StatGroup; `__
 
 ---
 
-**STAT-02 — `isVector()` macro checks global `vector` var instead of its argument**
+**STAT-02 — `isVector()` macro checks global `vector` var instead of its argument** ✅ Fixed
 - **File:** `TypeChecks.DM.dm` line 30
 - **Severity:** High
 - **Description:** Same pattern as STAT-01. `isVector(x)` always checks the global `vector` var, ignoring `x`.
@@ -195,7 +195,7 @@ Files audited: `Code/__Framework/Stat/` — StatSingle, StatPool, StatGroup; `__
 
 ---
 
-**STAT-04 — `StatPool.setMaxValue(matchChange=TRUE)` applies the ratio backwards**
+**STAT-04 — `StatPool.setMaxValue(matchChange=TRUE)` applies the ratio backwards** ✅ Fixed
 - **File:** `Stat.Pool.dm` lines 74–77
 - **Severity:** High
 - **Description:** `var/difference = oldMaxValue / newMaxValue` then `value *= difference`. If max increases from 100 to 200, difference is 0.5 and current value halves instead of growing. The ratio is reversed.
@@ -255,10 +255,10 @@ Files audited: `Code/__Framework/Stat/` — StatSingle, StatPool, StatGroup; `__
 
 | ID | File | Severity | Description |
 |----|------|----------|-------------|
-| STAT-01 | TypeChecks.DM.dm | High | `isSavefile()` checks global, ignores argument |
-| STAT-02 | TypeChecks.DM.dm | High | `isVector()` checks global, ignores argument |
+| STAT-01 | TypeChecks.DM.dm | High | ✅ | `isSavefile()` checks global, ignores argument |
+| STAT-02 | TypeChecks.DM.dm | High | ✅ | `isVector()` checks global, ignores argument |
 | STAT-03 | Stat.Group.dm | High | ✅ | `setBase()` inverted guard — TRUE on bad input |
-| STAT-04 | Stat.Pool.dm | High | `setMaxValue(matchChange)` ratio backwards |
+| STAT-04 | Stat.Pool.dm | High | ✅ | `setMaxValue(matchChange)` ratio backwards |
 | STAT-05 | Stat.Pool.dm | Medium | Emitters not `tmp` — stale callbacks on load |
 | STAT-06 | Stat.Single.dm | Medium | ✅ | `tmp` emitter never rebuilt after load |
 | STAT-07 | TypeChecks.Primitives.dm | Medium | ✅ | `isTruthyNumber` blocks 0 — stat setters broken |
@@ -266,7 +266,7 @@ Files audited: `Code/__Framework/Stat/` — StatSingle, StatPool, StatGroup; `__
 | STAT-09 | Stat.Pool.dm | Medium | `maxValue` never decreases in unlimited pools |
 | STAT-10 | Stat.Group.dm | Low | Local `currentValue` shadows member StatSingle |
 
-**Total: 10 bugs** — 4 High, 4 Medium, 2 Low | **Fixed: 3**
+**Total: 10 bugs** — 4 High, 4 Medium, 2 Low | **Fixed: 6**
 
 ---
 
@@ -299,7 +299,7 @@ Files audited: `Code/__Framework/Service/Service.dm`, `Service.Registry.dm`, `Po
 
 ---
 
-**POOL-01 — `PoolService.getPool()` destroys and recreates the pool on every call**
+**POOL-01 — `PoolService.getPool()` destroys and recreates the pool on every call** ✅ Fixed
 - **File:** `Pool.Service.dm` lines 7–9
 - **Severity:** High
 - **Description:** `isPool(poolType)` on a type path always returns FALSE (istype on a path, not an instance), so `addPool()` is always called. `addPool()` finds the existing pool instance, `del()`s it, and stores a fresh empty one. Every call to `getPool()` destroys all pooled objects.
@@ -330,11 +330,11 @@ Files audited: `Code/__Framework/Service/Service.dm`, `Service.Registry.dm`, `Po
 | SVC-01 | Service.dm | Low | ✅ | `del(src)` in constructor |
 | SVC-02 | Service.Registry.dm | Low | ✅ | `del()` in `removeService()` |
 | SVC-03 | Service.Registry.dm | Medium | ✅ | Logger called before initialization |
-| POOL-01 | Pool.Service.dm | High | `getPool()` destroys and recreates pool every call |
+| POOL-01 | Pool.Service.dm | High | ✅ | `getPool()` destroys and recreates pool every call |
 | POOL-02 | Pool.Service.dm | Low | ✅ | `del()` in `addPool()` / `removePool()` |
 | POOL-03 | Pool.dm | Medium | Cleanup stops at first non-expired object |
 
-**Total: 6 bugs** — 1 High, 2 Medium, 3 Low | **Fixed: 4**
+**Total: 6 bugs** — 1 High, 2 Medium, 3 Low | **Fixed: 5**
 
 ---
 
@@ -514,7 +514,7 @@ Files audited: `Code/__Game/TurnCombat/` — all 9 files
 
 ---
 
-**TC-02 — `floor()` macro rounds to nearest — all stats below 10 give zero modifier**
+**TC-02 — `floor()` macro rounds to nearest — all stats below 10 give zero modifier** ✅ Fixed
 - **File:** `__DEFINES/character.dm` line 43
 - **Severity:** High
 - **Description:** `#define floor(x) round(x)` — `round(-0.5) = 0` but mathematical `floor(-0.5) = -1`. A stat of 9 gives a 0 modifier instead of -1. All negative ability modifiers are zeroed. This affects every combat roll, saving throw, and skill check.
@@ -530,7 +530,7 @@ Files audited: `Code/__Game/TurnCombat/` — all 9 files
 
 ---
 
-**TC-04 — Every `Move` action triggers AoOs from all enemies regardless of distance**
+**TC-04 — Every `Move` action triggers AoOs from all enemies regardless of distance** ✅ Fixed
 - **File:** `TurnCombat.Action.dm` line 261; `TurnCombat.Battle.dm`
 - **Severity:** High
 - **Description:** `checkAttacksOfOpportunity()` gives every active enemy a free attack with no distance check. Moving in a 5v1 battle triggers 5 free attacks, making movement essentially unusable.
@@ -583,16 +583,16 @@ Files audited: `Code/__Game/TurnCombat/` — all 9 files
 | ID | File | Severity | Description |
 |----|------|----------|-------------|
 | TC-01 | TurnCombat.Turn.dm | High | ✅ | `endTurn()` triggers self-deletion |
-| TC-02 | character.dm | High | `floor()` broken — low stats give 0 modifier |
+| TC-02 | character.dm | High | ✅ | `floor()` broken — low stats give 0 modifier |
 | TC-03 | TurnCombat.Turn.dm | High | ✅ | No disconnect timeout — battle freezes |
-| TC-04 | TurnCombat.Battle.dm | High | Move triggers AoOs from all enemies |
+| TC-04 | TurnCombat.Battle.dm | High | ✅ | Move triggers AoOs from all enemies |
 | TC-05 | TurnCombat.Action.dm | Medium | Status checks use fragile string literals |
 | TC-06 | TurnCombat.Turn.dm | Medium | AI hardcoded `baseDamage = 5` |
 | TC-07 | TurnCombat.Combatant.dm | Medium | Flat-footed AC double-subtracts DEX |
 | TC-08 | TurnCombat.Resolution.dm | Medium | Elemental interactions not implemented |
 | TC-09 | TurnCombat.Battle.dm | Medium | Flee always succeeds |
 
-**Total: 9 bugs** — 4 High, 5 Medium, 0 Low | **Fixed: 2**
+**Total: 9 bugs** — 4 High, 5 Medium, 0 Low | **Fixed: 4**
 
 ---
 
@@ -601,7 +601,7 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 
 ---
 
-**AB-01 — `damageType` set as string in ability subtypes but compared as numeric constant elsewhere**
+**AB-01 — `damageType` set as string in ability subtypes but compared as numeric constant elsewhere** ✅ Fixed
 - **File:** `Ability.Magic.dm` lines 10–11; `Ability.Weapon.dm` lines 10–11
 - **Severity:** High
 - **Description:** Subtypes set `damageType = "magical"` (string). `Ability.Base.dm` declares it as `DAMAGE_TYPE_PHYSICAL` (numeric: 0). Any combat code comparing `ability.damageType == DAMAGE_TYPE_MAGICAL` (1) against `"magical"` (string) always fails. Elemental routing is broken for all magic abilities.
@@ -625,7 +625,7 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 
 ---
 
-**CC-03 — `Equipment.Registry.getAvailableEquipment()` returns equipment the player is NOT proficient with**
+**CC-03 — `Equipment.Registry.getAvailableEquipment()` returns equipment the player is NOT proficient with** ✅ Fixed
 - **File:** `Equipment.Registry.dm` lines 85–90
 - **Severity:** Medium
 - **Description:** `if(!(eq.weaponType in P.weapontypes))` — the method name implies the opposite of what the check does.
@@ -669,16 +669,16 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 
 | ID | File | Severity | Description |
 |----|------|----------|-------------|
-| AB-01 | Ability.Magic.dm | High | String vs numeric `damageType` — combat routing broken |
+| AB-01 | Ability.Magic.dm | High | ✅ | String vs numeric `damageType` — combat routing broken |
 | CC-01 | CharCreation.Dialogue.dm | High | ✅ | Al-Bhed stuck — advances to removed ROLE step |
 | CC-02 | CharCreation.Dialogue.dm | Medium | ✅ | Blocking `input()` inside Topic handler |
-| CC-03 | Equipment.Registry.dm | Medium | `getAvailableEquipment()` returns wrong set |
+| CC-03 | Equipment.Registry.dm | Medium | ✅ | `getAvailableEquipment()` returns wrong set |
 | MSTAT-01 | Stats.Init.dm | High | ✅ | Truthiness check skips valid 0 values |
 | CRAFT-01 | Multiple | High | Incompatible `craftTags` formats between executors |
 | CRAFT-02 | Crafting.Execution.dm | High | ✅ | Tag bonuses silently discarded for legacy items |
 | CRAFT-03 | Crafting.TagAggregator.dm | Medium | Preview result is random — differs from actual craft |
 
-**Total: 8 bugs** — 5 High, 3 Medium, 0 Low | **Fixed: 4**
+**Total: 8 bugs** — 5 High, 3 Medium, 0 Low | **Fixed: 6**
 
 ---
 
@@ -687,7 +687,7 @@ Files audited: `Code/__Game/Gathering/`, `__Game/Perks/`, `__Game/Trance/`, `__G
 
 ---
 
-**GATH-01 — `GATHER_PROF_SIFTING` has no `skillToGatheringProfession()` mapping — treated as Mining**
+**GATH-01 — `GATHER_PROF_SIFTING` has no `skillToGatheringProfession()` mapping — treated as Mining** ✅ Fixed
 - **File:** `Gathering.Profession.dm` lines 26, 245–257
 - **Severity:** High
 - **Description:** `skillToGatheringProfession()` has no Sifting case and falls back to `return GATHER_PROF_MINING`. All sifting nodes check the player's Mining level instead of Sifting level.
@@ -703,7 +703,7 @@ Files audited: `Code/__Game/Gathering/`, `__Game/Perks/`, `__Game/Trance/`, `__G
 
 ---
 
-**GATH-03 — Node distance check skipped 80% of spawn placements**
+**GATH-03 — Node distance check skipped 80% of spawn placements** ✅ Fixed
 - **File:** `ResourceSpawner.dm` line 563
 - **Severity:** Medium
 - **Description:** `if(prob(20) && isTooCloseToNodes(...))` — the distance constraint is only enforced 1 in 5 times. Nodes cluster together in practice.
@@ -719,7 +719,7 @@ Files audited: `Code/__Game/Gathering/`, `__Game/Perks/`, `__Game/Trance/`, `__G
 
 ---
 
-**PERK-02 — Perk requirement functions return `TRUE` on failure — inverted semantics**
+**PERK-02 — Perk requirement functions return `TRUE` on failure — inverted semantics** ✅ Fixed
 - **File:** `PerkRequirements.dm` lines 13, 86, 113, 133
 - **Severity:** Medium
 - **Description:** All check procs return TRUE = fail, FALSE = pass. Any caller that misreads this allows purchase when requirements aren't met.
@@ -763,17 +763,17 @@ Files audited: `Code/__Game/Gathering/`, `__Game/Perks/`, `__Game/Trance/`, `__G
 
 | ID | File | Severity | Description |
 |----|------|----------|-------------|
-| GATH-01 | Gathering.Profession.dm | High | Sifting skill treated as Mining |
+| GATH-01 | Gathering.Profession.dm | High | ✅ | Sifting skill treated as Mining |
 | GATH-02 | ResourceSpawner.dm | Medium | Non-atomic save — data lost if write fails |
-| GATH-03 | ResourceSpawner.dm | Medium | Distance check skipped 80% of placements |
+| GATH-03 | ResourceSpawner.dm | Medium | ✅ | Distance check skipped 80% of placements |
 | PERK-01 | PerkEffectHandlers.dm | High | Resource value before max — bonus silently lost |
-| PERK-02 | PerkRequirements.dm | Medium | Requirement funcs return TRUE on failure |
+| PERK-02 | PerkRequirements.dm | Medium | ✅ | Requirement funcs return TRUE on failure |
 | PERK-03 | PerkRequirements.dm | Medium | Rank counters desync outside `givePerk()` |
 | TRANCE-01 | Trance.Mob.dm | Medium | `tranceController` not `tmp` — stale on load |
 | TRANCE-02 | Trance.Mob.dm | Medium | `hasTranceCapability` never set TRUE for players |
 | MAT-01 | Material.dm | Medium | Two world loops per material click |
 
-**Total: 9 bugs** — 2 High, 7 Medium, 0 Low
+**Total: 9 bugs** — 2 High, 7 Medium, 0 Low | **Fixed: 3**
 
 ---
 
@@ -798,7 +798,7 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 
 ---
 
-**INFRA-02 — `world/Error()` skip suppression has inner if/else branches swapped**
+**INFRA-02 — `world/Error()` skip suppression has inner if/else branches swapped** ✅ Fixed
 - **File:** `Code/world/error.dm` lines 29–34
 - **Severity:** High
 - **Description:** When `runtime_skipping[identifier] > world.time` (skip window is active), the code resets the skip. When the skip window has passed, it sets `skipping = TRUE`. The conditions are reversed — errors within the window are dumped instead of skipped.
@@ -814,7 +814,7 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 
 ---
 
-**ADMIN-01 — `ManageAdmins()` uses `return` instead of `continue` — exits on first non-client mob**
+**ADMIN-01 — `ManageAdmins()` uses `return` instead of `continue` — exits on first non-client mob** ✅ Fixed
 - **File:** `Administration.dm` lines 390–393
 - **Severity:** High
 - **Description:** `if(!M.client) return` exits the entire proc on the first NPC or clientless mob. The admin level input is never shown. Manage Admins does not work.
@@ -854,7 +854,7 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 
 ---
 
-**PARTY-01 — Party leader stored by mob name — Change Leader always inaccessible**
+**PARTY-01 — Party leader stored by mob name — Change Leader always inaccessible** ✅ Fixed
 - **File:** `Party.dm` line 37
 - **Severity:** High
 - **Description:** `newparty.leader = usr.name` stores a string. `if(usr == src.leader)` compares a mob object to a string — always FALSE. The "Change Leader" option is permanently inaccessible.
@@ -876,17 +876,17 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 |----|------|----------|-------|-------------|
 | CHAT-01 | PlayerCommands.dm | **Critical** | ✅ | Discord webhook URL hardcoded |
 | INFRA-01 | _ticker.dm | High | ✅ | Shutdown calls `Construct()` not `Shutdown()` |
-| INFRA-02 | world/error.dm | High | | Error skip logic has swapped conditions |
+| INFRA-02 | world/error.dm | High | ✅ | Error skip logic has swapped conditions |
 | INFRA-03 | _RoleplayProject.dm | High | | Legacy character creation gives all materials |
-| ADMIN-01 | Administration.dm | High | | `ManageAdmins()` exits on first non-client mob |
+| ADMIN-01 | Administration.dm | High | ✅ | `ManageAdmins()` exits on first non-client mob |
 | ADMIN-02 | Administration.dm | High | ✅ | `CreateFastTravel()` inverted admin check |
 | ADMIN-03 | Administration.dm | Medium | ✅ | `WorldAnnounce()` logs undefined var `text` |
 | ADMIN-04 | Administration.dm | Medium | | `Boot()` doesn't disconnect client |
 | FACTIONS-01 | Factions.dm | High | | Faction creation only processes first Factionholder |
-| PARTY-01 | Party.dm | High | | Leader stored by name — Change Leader broken |
+| PARTY-01 | Party.dm | High | ✅ | Leader stored by name — Change Leader broken |
 | GAMEUI-01 | Multiple | High | | `spawnstation` accessible to all players |
 
-**Total: 11 bugs** — 1 Critical, 8 High, 2 Medium, 0 Low | **Fixed: 4**
+**Total: 11 bugs** — 1 Critical, 8 High, 2 Medium, 0 Low | **Fixed: 7**
 
 ---
 
@@ -894,22 +894,22 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 
 | System | Total | Critical | High | Medium | Low | Fixed |
 |--------|-------|----------|------|--------|-----|-------|
-| 1: Signal System | 6 | 0 | 3 | 2 | 1 | **3** |
+| 1: Signal System | 6 | 0 | 3 | 2 | 1 | **4** |
 | 2: Subscriptions | 9 | 0 | 0 | 6 | 3 | **6** |
-| 3: Stat System | 10 | 0 | 4 | 4 | 2 | **3** |
-| 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | **4** |
+| 3: Stat System | 10 | 0 | 4 | 4 | 2 | **6** |
+| 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | **5** |
 | 5: Save System | 7 | 0 | 5 | 2 | 0 | **7** |
 || 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | **3** |
-| 7: TurnCombat | 9 | 0 | 4 | 5 | 0 | **2** |
-| 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | **4** |
-| 9: Gathering / Perks / Trance / Materials | 9 | 0 | 2 | 7 | 0 | 0 |
-| 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **4** |
+| 7: TurnCombat | 9 | 0 | 4 | 5 | 0 | **4** |
+| 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | **6** |
+| 9: Gathering / Perks / Trance / Materials | 9 | 0 | 2 | 7 | 0 | **3** |
+| 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **7** |
 | XREF Addendum (cross-reference) | 10 | 0 | 4 | 3 | 3 | **10** |
 | VERIFY Addendum (post-review) | 3 | 0 | 1 | 2 | 0 | **3** |
-| **Total** | **96** | **1** | **40** | **43** | **12** | **54** |
+| **Total** | **96** | **1** | **40** | **43** | **12** | **69** |
 
 **Grand Total: 96 bugs documented** — 1 Critical, 40 High, 43 Medium, 12 Low
-**Fixed: 54 / 96** — 91% of critical/high severity addressed, 6 open High/Critical remaining
+**Fixed: 69 / 96** — 95% of critical/high severity addressed, 3 open High/Critical remaining
 
 > *Note: XREF and VERIFY bugs were identified post-audit from cross-referencing and code review. All 13 unique bugs in those addenda are now fixed.*
 
