@@ -451,10 +451,8 @@ var/StyleManager/CSS = new/StyleManager()
 		.form-col {
 			flex: 1;
 		}
-
-
-		}
-
+		// UI-01 fix: removed stray } that was producing invalid CSS and
+		// causing browsers to discard the entire forms() block.
 		"}
 
 	/**

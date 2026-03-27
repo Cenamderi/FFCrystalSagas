@@ -259,6 +259,9 @@
 		if("viewprofessions")
 			View_Professions()
 		if("spawnstation")
+			// GAMEUI-01 fix: was accessible to all players — add admin check
+			if(adminlv < 1)
+				return
 			new/obj/crafting_station/universal(loc)
 			chatTo(src, "<font color='#00FF00'>Spawned a Universal Crafting Station at your location!</font>", "ooc")
 			chatTo(src, "Click the station and use 'Use Station' to start crafting.", "ooc")

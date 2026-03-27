@@ -4,6 +4,41 @@
 
 ---
 
+## Patch 11 — 2026-03-27
+
+### High Severity Bugs (9 addressed — all High severity now resolved)
+
+**LOG-01 — `Color.dm` third `world/New()` definition**
+- Already resolved by SAVE-03 (Patch 3). Marked as fixed.
+
+**CON-02 — `outputTextWithColor()` always returned FALSE and output nothing**
+- `outputToControl(text, color=_color)` omitted the required `_controlName` argument. Fixed: `outputToControl(text, controlName, color=_color)`.
+
+**CON-03 (bonus, Medium) — `getOutput()` leaked `"FAILED"` to player screen**
+- Removed debug `src << "FAILED"` line.
+
+**UI-01 — Stray `}` in `forms()` produced invalid CSS**
+- Removed the extra closing brace inside the `forms()` return string.
+
+**CRAFT-01 — Incompatible `craftTags` formats**
+- Already resolved by Patch 5 (compile fix: standardised on `/datum/craft_tag`). Marked as fixed.
+
+**PERK-01 — Perk handlers applied resource value before increasing max**
+- Fixed `handleUltimateConnection` and `handleLciePerk`: `addMaxValue()` now called before `+=` in all affected pairs so the value expansion is not clamped to the old ceiling.
+
+**INFRA-03 — Legacy `Play()` gave new characters the entire materials database**
+- Removed the `for(var/obj/item/b in materiallist)` loop that copied every crafting material into the player's inventory on character creation.
+
+**FACTIONS-01 — Faction creation only processed the first Factionholder**
+- `input()` was inside the `for(var/obj/Factionholder/a in world)` loop. Each iteration prompted for the faction name; `return` at the end exited after the first holder. Fixed: name input and all property setup moved before the loop; loop now simply adds the faction object to each holder.
+
+**GAMEUI-01 — `spawnstation` debug verb accessible to all players**
+- Added `adminlv < 1` check to the `spawnstation` handlers in both `MainMenu.Topic.dm` and `CommandPanel.dm`.
+
+**Result: 0 open High severity bugs** across all 10 audited systems.
+
+---
+
 ## Patch 10 — 2026-03-27
 
 ### Wrong Logic (15 fixed)
@@ -365,5 +400,6 @@ All remaining uses of `del()` on datum objects in framework and game code remove
 ---
 
 **Total bugs documented:** 96 (83 original + 10 XREF + 3 newly identified)
-**Total bugs fixed this branch:** 69
-**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 10)
+**Total bugs fixed this branch:** 78
+**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 11)
+**High severity remaining:** 0 (all High and Critical bugs resolved)

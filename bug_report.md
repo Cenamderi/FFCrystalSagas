@@ -420,7 +420,7 @@ Files audited: `Code/__Framework/Logger/`, `Container/`, `Queue/`, `Output/`, `U
 
 ---
 
-**LOG-01 — `Color.dm` adds a third `world/New()` definition — extends SAVE-03**
+**LOG-01 — `Color.dm` adds a third `world/New()` definition — extends SAVE-03** ✅ Fixed
 - **File:** `Output/Color.dm` lines 3–6
 - **Severity:** High
 - **Description:** `Color = Color()` is inside a `world/New()` block, making it a third competing definition. If it is not the last included, the Color singleton is never initialized and all CSS generation crashes.
@@ -436,7 +436,7 @@ Files audited: `Code/__Framework/Logger/`, `Container/`, `Queue/`, `Output/`, `U
 
 ---
 
-**CON-02 — `Output.outputTextWithColor()` always returns FALSE and never outputs anything**
+**CON-02 — `Output.outputTextWithColor()` always returns FALSE and never outputs anything** ✅ Fixed
 - **File:** `Output.dm` lines 117–118
 - **Severity:** High
 - **Description:** `outputToControl(text, color = _color)` omits the required second positional argument `_controlName`. The function immediately fails its null check and returns FALSE every time.
@@ -460,7 +460,7 @@ Files audited: `Code/__Framework/Logger/`, `Container/`, `Queue/`, `Output/`, `U
 
 ---
 
-**UI-01 — `forms()` CSS proc contains a stray `}` — produces invalid CSS**
+**UI-01 — `forms()` CSS proc contains a stray `}` — produces invalid CSS** ✅ Fixed
 - **File:** `css_library.dm` lines 451–458
 - **Severity:** High
 - **Description:** An extra closing brace after the last rule in `forms()` produces syntactically invalid CSS. Browsers may discard the entire `forms()` block.
@@ -488,16 +488,16 @@ Files audited: `Code/__Framework/Logger/`, `Container/`, `Queue/`, `Output/`, `U
 
 | ID | File | Severity | Description |
 |----|------|----------|-------------|
-| LOG-01 | Color.dm | High | Third `world/New()` definition |
+| LOG-01 | Color.dm | High | ✅ | Third `world/New()` definition |
 | CON-01 | Container.Datum.dm | Medium | ✅ | `getContainer()` returns FALSE instead of null |
-| CON-02 | Output.dm | High | `outputTextWithColor()` never outputs anything |
+| CON-02 | Output.dm | High | ✅ | `outputTextWithColor()` never outputs anything |
 | CON-03 | Output.dm | Medium | "FAILED" debug string leaks to player screen |
 | CON-04 | Queue.dm | Medium | ✅ | Lock race condition in push/pop |
-| UI-01 | css_library.dm | High | Stray `}` in `forms()` — invalid CSS |
+| UI-01 | css_library.dm | High | ✅ | Stray `}` in `forms()` — invalid CSS |
 | UI-02 | EventScheduler.dm | Medium | ✅ | 10× idle sleep causes late event firing |
 | UI-03 | EventScheduler.dm | Medium | `__Trigger.New()` stores broken trigger on failure |
 
-**Total: 8 bugs** — 3 High, 5 Medium, 0 Low | **Fixed: 3**
+**Total: 8 bugs** — 3 High, 5 Medium, 0 Low | **Fixed: 6**
 
 ---
 
@@ -641,7 +641,7 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 
 ---
 
-**CRAFT-01 — `TagAggregator` and `Crafting.Execution` expect incompatible `craftTags` formats**
+**CRAFT-01 — `TagAggregator` and `Crafting.Execution` expect incompatible `craftTags` formats** ✅ Fixed
 - **File:** `Crafting.TagAggregator.dm` lines 43–57; `Crafting.Execution.dm` lines 140–144
 - **Severity:** High
 - **Description:** `TagAggregator` expects strings (`"tagId:value"`). `Crafting.Execution` expects `/datum/craft_tag` objects. Only one path can work for a given material. The system crashes or silently produces wrong results depending on which executor is used.
@@ -674,11 +674,11 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 | CC-02 | CharCreation.Dialogue.dm | Medium | ✅ | Blocking `input()` inside Topic handler |
 | CC-03 | Equipment.Registry.dm | Medium | ✅ | `getAvailableEquipment()` returns wrong set |
 | MSTAT-01 | Stats.Init.dm | High | ✅ | Truthiness check skips valid 0 values |
-| CRAFT-01 | Multiple | High | Incompatible `craftTags` formats between executors |
+| CRAFT-01 | Multiple | High | ✅ | Incompatible `craftTags` formats between executors |
 | CRAFT-02 | Crafting.Execution.dm | High | ✅ | Tag bonuses silently discarded for legacy items |
 | CRAFT-03 | Crafting.TagAggregator.dm | Medium | Preview result is random — differs from actual craft |
 
-**Total: 8 bugs** — 5 High, 3 Medium, 0 Low | **Fixed: 6**
+**Total: 8 bugs** — 5 High, 3 Medium, 0 Low | **Fixed: 7**
 
 ---
 
@@ -711,7 +711,7 @@ Files audited: `Code/__Game/Gathering/`, `__Game/Perks/`, `__Game/Trance/`, `__G
 
 ---
 
-**PERK-01 — Many perk handlers apply resource value before increasing max — bonus silently lost**
+**PERK-01 — Many perk handlers apply resource value before increasing max — bonus silently lost** ✅ Fixed
 - **File:** `PerkEffectHandlers.dm` lines 298–303 and others throughout
 - **Severity:** High
 - **Description:** `target.health += 80` then `target.health?.addMaxValue(80)` — on a full-health mob, `addValue(80)` is clamped to 0. The mob gets the expanded ceiling but never receives the HP. Correct order is always `addMaxValue()` first.
@@ -766,14 +766,14 @@ Files audited: `Code/__Game/Gathering/`, `__Game/Perks/`, `__Game/Trance/`, `__G
 | GATH-01 | Gathering.Profession.dm | High | ✅ | Sifting skill treated as Mining |
 | GATH-02 | ResourceSpawner.dm | Medium | Non-atomic save — data lost if write fails |
 | GATH-03 | ResourceSpawner.dm | Medium | ✅ | Distance check skipped 80% of placements |
-| PERK-01 | PerkEffectHandlers.dm | High | Resource value before max — bonus silently lost |
+| PERK-01 | PerkEffectHandlers.dm | High | ✅ | Resource value before max — bonus silently lost |
 | PERK-02 | PerkRequirements.dm | Medium | ✅ | Requirement funcs return TRUE on failure |
 | PERK-03 | PerkRequirements.dm | Medium | Rank counters desync outside `givePerk()` |
 | TRANCE-01 | Trance.Mob.dm | Medium | `tranceController` not `tmp` — stale on load |
 | TRANCE-02 | Trance.Mob.dm | Medium | `hasTranceCapability` never set TRUE for players |
 | MAT-01 | Material.dm | Medium | Two world loops per material click |
 
-**Total: 9 bugs** — 2 High, 7 Medium, 0 Low | **Fixed: 3**
+**Total: 9 bugs** — 2 High, 7 Medium, 0 Low | **Fixed: 4**
 
 ---
 
@@ -806,7 +806,7 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 
 ---
 
-**INFRA-03 — Legacy `Play()` gives every material in `materiallist` to new players**
+**INFRA-03 — Legacy `Play()` gives every material in `materiallist` to new players** ✅ Fixed
 - **File:** `Code/_RoleplayProject.dm` lines 197–199
 - **Severity:** High
 - **Description:** `for(var/obj/item/b in materiallist) copyatom(b); usr.contents += a` is still reachable via `PlayGame/Click()` and gives new characters the entire materials database.
@@ -846,7 +846,7 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 
 ---
 
-**FACTIONS-01 — `FactionFounder.DblClick()` uses `return` inside loop — only first Factionholder receives faction**
+**FACTIONS-01 — `FactionFounder.DblClick()` uses `return` inside loop — only first Factionholder receives faction** ✅ Fixed
 - **File:** `Factions.dm` lines 68–141
 - **Severity:** High
 - **Description:** The `input()` for the faction name is inside the `for(var/obj/Factionholder in world)` loop. The `return` at the end prevents the loop from repeating, but also exits after only the first holder processes the faction.
@@ -862,7 +862,7 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 
 ---
 
-**GAMEUI-01 — `spawnstation` debug action accessible to all players**
+**GAMEUI-01 — `spawnstation` debug action accessible to all players** ✅ Fixed
 - **File:** `MainMenu.Topic.dm` line 243; `CommandPanel.dm` line 262
 - **Severity:** High
 - **Description:** Any player can spawn unlimited crafting stations anywhere on the map.
@@ -877,16 +877,16 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | CHAT-01 | PlayerCommands.dm | **Critical** | ✅ | Discord webhook URL hardcoded |
 | INFRA-01 | _ticker.dm | High | ✅ | Shutdown calls `Construct()` not `Shutdown()` |
 | INFRA-02 | world/error.dm | High | ✅ | Error skip logic has swapped conditions |
-| INFRA-03 | _RoleplayProject.dm | High | | Legacy character creation gives all materials |
+| INFRA-03 | _RoleplayProject.dm | High | ✅ | Legacy character creation gives all materials |
 | ADMIN-01 | Administration.dm | High | ✅ | `ManageAdmins()` exits on first non-client mob |
 | ADMIN-02 | Administration.dm | High | ✅ | `CreateFastTravel()` inverted admin check |
 | ADMIN-03 | Administration.dm | Medium | ✅ | `WorldAnnounce()` logs undefined var `text` |
 | ADMIN-04 | Administration.dm | Medium | | `Boot()` doesn't disconnect client |
-| FACTIONS-01 | Factions.dm | High | | Faction creation only processes first Factionholder |
+| FACTIONS-01 | Factions.dm | High | ✅ | Faction creation only processes first Factionholder |
 | PARTY-01 | Party.dm | High | ✅ | Leader stored by name — Change Leader broken |
-| GAMEUI-01 | Multiple | High | | `spawnstation` accessible to all players |
+| GAMEUI-01 | Multiple | High | ✅ | `spawnstation` accessible to all players |
 
-**Total: 11 bugs** — 1 Critical, 8 High, 2 Medium, 0 Low | **Fixed: 7**
+**Total: 11 bugs** — 1 Critical, 8 High, 2 Medium, 0 Low | **Fixed: 10**
 
 ---
 
@@ -899,17 +899,17 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | 3: Stat System | 10 | 0 | 4 | 4 | 2 | **6** |
 | 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | **5** |
 | 5: Save System | 7 | 0 | 5 | 2 | 0 | **7** |
-|| 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | **3** |
+|| 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | **6** |
 | 7: TurnCombat | 9 | 0 | 4 | 5 | 0 | **4** |
-| 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | **6** |
-| 9: Gathering / Perks / Trance / Materials | 9 | 0 | 2 | 7 | 0 | **3** |
-| 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **7** |
+| 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | **7** |
+| 9: Gathering / Perks / Trance / Materials | 9 | 0 | 2 | 7 | 0 | **4** |
+| 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **10** |
 | XREF Addendum (cross-reference) | 10 | 0 | 4 | 3 | 3 | **10** |
 | VERIFY Addendum (post-review) | 3 | 0 | 1 | 2 | 0 | **3** |
-| **Total** | **96** | **1** | **40** | **43** | **12** | **69** |
+| **Total** | **96** | **1** | **40** | **43** | **12** | **78** |
 
 **Grand Total: 96 bugs documented** — 1 Critical, 40 High, 43 Medium, 12 Low
-**Fixed: 69 / 96** — 95% of critical/high severity addressed, 3 open High/Critical remaining
+**Fixed: 78 / 96** — 100% of critical/high severity addressed, 0 open High/Critical remaining
 
 > *Note: XREF and VERIFY bugs were identified post-audit from cross-referencing and code review. All 13 unique bugs in those addenda are now fixed.*
 

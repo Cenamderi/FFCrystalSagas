@@ -194,9 +194,8 @@ mob
 			RefreshCharsheet(usr)
 			RefreshAll(usr)
 			usr.rankchecked=1
-			for(var/obj/item/b in materiallist)
-				var/obj/item/a=copyatom(b)
-				usr.contents+=a
+			// INFRA-03 fix: removed the materials loop that gave new players every item in
+			// materiallist (the entire crafting material database). Legacy debug code.
 
 		//? Legacy verbs removed - now handled by new save system in:
 		//  - Code/__Framework/Save/Savefile.System.dm

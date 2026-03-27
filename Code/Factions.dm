@@ -64,81 +64,30 @@ obj
 						if(!usr.canAfford(5000))
 							alert(usr,"You do not have enough Gil to start a Faction!")
 							return
+						// FACTIONS-01 fix: input() was inside the for loop so it prompted
+						// once per Factionholder, and return exited after the first holder.
+						// Now: collect name once, set all properties, then iterate holders.
+						var/fname=input(usr,"What would you like to name your Faction?") as text
 						var/obj/Faction/faction=new
-						for(var/obj/Factionholder/a in world)
-							a.contents+=faction
-							var/fname=input(usr,"What would you like to name your Faction?") as text
-							faction.name=fname
-							faction.Factionid=fname
-							faction.Factionleader=usr.key
-							usr.faction=fname
-						// NOTE: Fategiver recipe removed - FATE system removed
-						// NOTE: Faction building recipes removed - legacy recipe system
-						// TODO: Implement faction building via new crafting system
-						/*
-						var/obj/recipes/Buildings/Faction/Global/Recruiter/rec=new
-						var/obj/recipes/Buildings/Faction/Global/Mine/mi=new
-						var/obj/recipes/Buildings/Faction/Global/Loghouse/log=new
-						var/obj/recipes/Buildings/Faction/Global/HuntingLodge/lodge=new
-						var/obj/recipes/Buildings/Faction/Global/Commercecenter/com=new
-						var/obj/recipes/Buildings/Faction/Global/Farm/far=new
-						usr.contents+=rec
-						usr.contents+=mi
-						usr.contents+=log
-						usr.contents+=lodge
-						usr.contents+=com
-						usr.contents+=far
-						*/
+						faction.name=fname
+						faction.Factionid=fname
+						faction.Factionleader=usr.key
+						usr.faction=fname
+						// Nation-specific setup
 						if(src.Nation=="Midgar")
-							/*
-							var/obj/recipes/Buildings/Faction/Midgar/MakoReactor/reac=new
-							var/obj/recipes/Buildings/Faction/Midgar/ShellGenerator/shell=new
-							usr.contents+=reac
-							usr.contents+=shell
-							*/
 							faction.Nation="Midgar"
 						if(src.Nation=="Insomnia")
-							/*
-							var/obj/recipes/Buildings/Faction/Insomnia/ManaPylon/mp=new
-							var/obj/recipes/Buildings/Faction/Insomnia/SomnusStatue/st=new
-							usr.contents+=mp
-							usr.contents+=st
-							*/
 							faction.Nation="Insomnia"
 						if(src.Nation=="Independant")
-							/*
-							var/obj/recipes/Buildings/Faction/Independant/Treasury/tr=new
-							var/obj/recipes/Buildings/Faction/Independant/InspiringBanner/ib=new
-							var/obj/recipes/Buildings/Faction/Independant/WarriorStatue/ws=new
-							var/obj/recipes/Buildings/Faction/Independant/RogueStatue/rs=new
-							var/obj/recipes/Buildings/Faction/Independant/BlackMageStatue/bms=new
-							var/obj/recipes/Buildings/Faction/Independant/WhiteMageStatue/wms=new
-							var/obj/recipes/Buildings/Faction/Independant/RedMageStatue/rms=new
-							usr.contents+=tr
-							usr.contents+=ib
-							usr.contents+=ws
-							usr.contents+=rs
-							usr.contents+=bms
-							usr.contents+=wms
-							usr.contents+=rms
-							*/
 							faction.Nation="Independant"
 						if(src.Nation=="Akademia")
-							/*
-							var/obj/recipes/Buildings/Faction/Akademia/StatueofFalcie/sof=new
-							usr.contents+=sof
-							*/
 							faction.Nation="Akademia"
 						if(src.Nation=="Yevon")
-							/*
-							var/obj/recipes/Buildings/Faction/Yevon/YevonShrine/ys=new
-							var/obj/recipes/Buildings/Faction/Yevon/FaythStatue/fys=new
-							usr.contents+=ys
-							usr.contents+=fys
-							*/
 							faction.Nation="Yevon"
+						// Add faction to all Factionholder containers
+						for(var/obj/Factionholder/a in world)
+							a.contents+=faction
 						usr.spendMoney(5000)
-						return //this should stop the game from cosntantly prompting someone from a faction name. may require break instead. IDK why it loops. So weird.
 					if("No")
 						return
 		MidgarFactionFounder

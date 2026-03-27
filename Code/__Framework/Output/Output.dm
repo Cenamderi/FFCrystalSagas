@@ -40,7 +40,7 @@ mob
         
         getOutput(name)
             if(!istext(name) || !length(name) || !outputs[name])
-                src << "FAILED"
+                // CON-03 fix: removed debug src<<"FAILED" that leaked to player screen
                 return FALSE
             return outputs[name]
 
@@ -115,7 +115,9 @@ Output
             return outputToControl(text, controlName, _formatStart, _formatEnd)
         
         outputTextWithColor(text, _color)
-            return outputToControl(text, color = _color)
+            // CON-02 fix: was outputToControl(text, color=_color) — missing 2nd positional
+            // arg (_controlName), so the null check failed and nothing was ever output.
+            return outputToControl(text, controlName, color = _color)
 
 
 proc/Output(controlName, client/observer, formatStart, formatEnd)

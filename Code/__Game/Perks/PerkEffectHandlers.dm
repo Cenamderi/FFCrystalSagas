@@ -160,15 +160,16 @@ var/global/list/PERK_HANDLERS = list(
 /proc/handleUltimateConnection(var/obj/perk/perk, var/mob/target)
 	for(var/mob/npc/Summons/summon in target.contents)
 		if(summon.scholarsum)
+			// PERK-01 fix: addMaxValue BEFORE += so value isn't clamped at old max
 			if(summon.mana)
-				summon.mana += 100
 				summon.mana.addMaxValue(100)
+				summon.mana += 100
 			if(summon.health)
-				summon.health += 100
 				summon.health.addMaxValue(100)
+				summon.health += 100
 			if(summon.stamina)
-				summon.stamina += 100
 				summon.stamina.addMaxValue(100)
+				summon.stamina += 100
 			if(summon.physicalAttack)
 				summon.physicalAttack += 2
 			if(summon.magicalAttack)
@@ -295,12 +296,13 @@ var/global/list/PERK_HANDLERS = list(
 
 
 /proc/handleLciePerk(var/obj/perk/perk, var/mob/target)
-	target.health += 80
+	// PERK-01 fix: addMaxValue BEFORE += in all pairs
 	target.health?.addMaxValue(80)
-	target.mana += 80
+	target.health += 80
 	target.mana?.addMaxValue(80)
-	target.stamina += 80
+	target.mana += 80
 	target.stamina?.addMaxValue(80)
+	target.stamina += 80
 	target.strength += 2
 	target.dexterity += 2
 	target.constitution += 2

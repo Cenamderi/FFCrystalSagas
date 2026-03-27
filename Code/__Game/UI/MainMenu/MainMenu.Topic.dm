@@ -240,7 +240,9 @@ var/global/list/mainMenuActions = list(
 			return TRUE
 
 		if("spawnstation")
-			// Spawn a universal test station at mob location
+			// GAMEUI-01 fix: was accessible to all players — add admin check
+			if(mob.adminlv < 1)
+				return FALSE
 			new/obj/crafting_station/universal(mob.loc)
 			chatTo(mob, "<font color='#00FF00'>Spawned a Universal Crafting Station at your location!</font>", "ooc")
 			chatTo(mob, "Click the station and use 'Use Station' to start crafting.", "ooc")
