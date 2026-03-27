@@ -76,7 +76,7 @@ Files audited: `Code/__Framework/Subscriptions/` — EventEmitter, Callback, Coo
 
 ---
 
-**SUB-01 — `EventEmitter.clear()` uses `del` on Callback datums**
+**SUB-01 — `EventEmitter.clear()` uses `del` on Callback datums** ✅ Fixed
 - **File:** `Event.Emitter.dm` line 51
 - **Severity:** Low
 - **Description:** `del callback` violates the project no-del standard for datums.
@@ -100,7 +100,7 @@ Files audited: `Code/__Framework/Subscriptions/` — EventEmitter, Callback, Coo
 
 ---
 
-**SUB-04 — `Callback.New()` uses `del src` in its own constructor**
+**SUB-04 — `Callback.New()` uses `del src` in its own constructor** ✅ Fixed
 - **File:** `Callback.dm` line 17
 - **Severity:** Low
 - **Description:** Calling `del src` inside `New()` violates the no-del standard and returns a dead datum reference to the caller silently.
@@ -275,7 +275,7 @@ Files audited: `Code/__Framework/Service/Service.dm`, `Service.Registry.dm`, `Po
 
 ---
 
-**SVC-01 — `Service.New()` uses `del(src)` to clean up a duplicate datum**
+**SVC-01 — `Service.New()` uses `del(src)` to clean up a duplicate datum** ✅ Fixed
 - **File:** `Service.dm` lines 15–16
 - **Severity:** Low
 - **Description:** `spawn(1) + del(src)` violates the no-del standard for datums.
@@ -283,7 +283,7 @@ Files audited: `Code/__Framework/Service/Service.dm`, `Service.Registry.dm`, `Po
 
 ---
 
-**SVC-02 — `ServiceRegistry.removeService()` uses `del()` on a datum**
+**SVC-02 — `ServiceRegistry.removeService()` uses `del()` on a datum** ✅ Fixed
 - **File:** `Service.Registry.dm` line 66
 - **Severity:** Low
 - **Description:** `del(services[serviceType])` violates the no-del standard.
@@ -307,7 +307,7 @@ Files audited: `Code/__Framework/Service/Service.dm`, `Service.Registry.dm`, `Po
 
 ---
 
-**POOL-02 — `PoolService.addPool()` and `removePool()` use `del()` on Pool datums**
+**POOL-02 — `PoolService.addPool()` and `removePool()` use `del()` on Pool datums** ✅ Fixed
 - **File:** `Pool.Service.dm` lines 15, 21
 - **Severity:** Low
 - **Description:** `del(pools[poolType])` violates the no-del standard.
@@ -444,7 +444,7 @@ Files audited: `Code/__Framework/Logger/`, `Container/`, `Queue/`, `Output/`, `U
 
 ---
 
-**CON-03 — `Output.getOutput()` outputs `"FAILED"` to the player's screen on failure**
+**CON-03 — `Output.getOutput()` outputs `"FAILED"` to the player's screen on failure** ✅ Fixed
 - **File:** `Output.dm` line 43
 - **Severity:** Medium
 - **Description:** `src << "FAILED"` is debug output that was never removed. Players see it on screen.
@@ -497,7 +497,7 @@ Files audited: `Code/__Framework/Logger/`, `Container/`, `Queue/`, `Output/`, `U
 | UI-02 | EventScheduler.dm | Medium | ✅ | 10× idle sleep causes late event firing |
 | UI-03 | EventScheduler.dm | Medium | `__Trigger.New()` stores broken trigger on failure |
 
-**Total: 8 bugs** — 3 High, 5 Medium, 0 Low | **Fixed: 6**
+**Total: 8 bugs** — 3 High, 5 Medium, 0 Low | **Fixed: 5**
 
 ---
 
@@ -678,7 +678,7 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 | CRAFT-02 | Crafting.Execution.dm | High | ✅ | Tag bonuses silently discarded for legacy items |
 | CRAFT-03 | Crafting.TagAggregator.dm | Medium | Preview result is random — differs from actual craft |
 
-**Total: 8 bugs** — 5 High, 3 Medium, 0 Low | **Fixed: 7**
+**Total: 8 bugs** — 5 High, 3 Medium, 0 Low | **Fixed: 6**
 
 ---
 
@@ -897,19 +897,19 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | 1: Signal System | 6 | 0 | 3 | 2 | 1 | **4** |
 | 2: Subscriptions | 9 | 0 | 0 | 6 | 3 | **6** |
 | 3: Stat System | 10 | 0 | 4 | 4 | 2 | **6** |
-| 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | **5** |
+| 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | **6** |
 | 5: Save System | 7 | 0 | 5 | 2 | 0 | **7** |
-|| 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | **6** |
+|| 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | **5** |
 | 7: TurnCombat | 9 | 0 | 4 | 5 | 0 | **4** |
-| 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | **7** |
+| 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | **6** |
 | 9: Gathering / Perks / Trance / Materials | 9 | 0 | 2 | 7 | 0 | **4** |
 | 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **10** |
 | XREF Addendum (cross-reference) | 10 | 0 | 4 | 3 | 3 | **10** |
 | VERIFY Addendum (post-review) | 3 | 0 | 1 | 2 | 0 | **3** |
-| **Total** | **96** | **1** | **40** | **43** | **12** | **78** |
+| **Total** | **96** | **1** | **40** | **43** | **12** | **72** |
 
 **Grand Total: 96 bugs documented** — 1 Critical, 40 High, 43 Medium, 12 Low
-**Fixed: 78 / 96** — 100% of critical/high severity addressed, 0 open High/Critical remaining
+**Fixed: 72 / 96** — 100% of critical/high severity addressed, 0 open High/Critical remaining
 
 > *Note: XREF and VERIFY bugs were identified post-audit from cross-referencing and code review. All 13 unique bugs in those addenda are now fixed.*
 
