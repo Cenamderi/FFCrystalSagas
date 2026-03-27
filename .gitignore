@@ -46,3 +46,5 @@ RoleplayProject.dme
 WARP_CONTEXT.md
 CODE_REVIEW.html
 Documentation/CODE_REVIEW.md
+BUG_REPORT.html
+make_bug_report.py
