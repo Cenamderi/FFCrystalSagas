@@ -73,51 +73,54 @@
 	if(!values)
 		return
 
+	// MSTAT-01 fix: use !isnull() instead of truthiness — 0 is falsy in DM so
+	// if(values["hp"]) would silently skip mobs initialised with 0 stats.
+
 	//? Resource Pools
-	if(values["hp"])
+	if(!isnull(values["hp"]))
 		health.setMaxValue(values["hp"])
 		health.setValue(values["hp"])
-	if(values["mp"])
+	if(!isnull(values["mp"]))
 		mana.setMaxValue(values["mp"])
 		mana.setValue(values["mp"])
-	if(values["sp"])
+	if(!isnull(values["sp"]))
 		stamina.setMaxValue(values["sp"])
 		stamina.setValue(values["sp"])
 
 	//? Primary Ability Scores
-	if(values["str"])
+	if(!isnull(values["str"]))
 		strength.setBase(values["str"])
-	if(values["dex"])
+	if(!isnull(values["dex"]))
 		dexterity.setBase(values["dex"])
-	if(values["con"])
+	if(!isnull(values["con"]))
 		constitution.setBase(values["con"])
-	if(values["int"])
+	if(!isnull(values["int"]))
 		intelligence.setBase(values["int"])
-	if(values["wis"])
+	if(!isnull(values["wis"]))
 		wisdom.setBase(values["wis"])
-	if(values["cha"])
+	if(!isnull(values["cha"]))
 		charisma.setBase(values["cha"])
 
 	//? Combat Stats
-	if(values["ac"])
+	if(!isnull(values["ac"]))
 		armorClass.setBase(values["ac"])
-	if(values["dr"])
+	if(!isnull(values["dr"]))
 		damageReduction.setBase(values["dr"])
-	if(values["pab"])
+	if(!isnull(values["pab"]))
 		physicalAttack.setBase(values["pab"])
-	if(values["pdb"])
+	if(!isnull(values["pdb"]))
 		physicalDefense.setBase(values["pdb"])
-	if(values["mab"])
+	if(!isnull(values["mab"]))
 		magicalAttack.setBase(values["mab"])
-	if(values["mdb"])
+	if(!isnull(values["mdb"]))
 		magicalDefense.setBase(values["mdb"])
 
 	//? Saves
-	if(values["reflex"])
+	if(!isnull(values["reflex"]))
 		reflexSave.setBase(values["reflex"])
-	if(values["will"])
+	if(!isnull(values["will"]))
 		willSave.setBase(values["will"])
-	if(values["fort"])
+	if(!isnull(values["fort"]))
 		fortitudeSave.setBase(values["fort"])
 
 /**

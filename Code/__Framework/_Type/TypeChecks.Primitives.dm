@@ -1,6 +1,8 @@
 #define isNum(value) (isnum(value))
 #define isNumber(value) (isnum(value))
 #define isTruthyNumber(value) (isnum(value) && ((value) > 0))
+// STAT-07: use this for stat setters that must accept 0 (e.g. setModifier(0) to cancel a buff)
+#define isValidStatValue(value) (isnum(value))
 #define isZeroNumber(value) (isnum(value) && ((value) == 0))
 #define isFalsyNumber(value) (isnum(value) && ((value) == 0))
 #define isNonZeroNumber(value) (isnum(value) && ((value) != 0))

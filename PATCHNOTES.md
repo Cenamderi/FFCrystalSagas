@@ -4,6 +4,33 @@
 
 ---
 
+## Patch 9 — 2026-03-27
+
+### Silent Fails (5 fixed)
+
+**STAT-03 — `StatGroup.setBase()` returned `TRUE` on invalid input**
+- `if(!isNumber(value)) return TRUE` misled callers into thinking the assignment succeeded. Changed to `return FALSE`.
+
+**STAT-07 — `isTruthyNumber` blocked 0 in `setModifier()` and `setMultiplier()`**
+- `isTruthyNumber` requires `> 0`, so `setModifier(0)` (disabling a buff) silently did nothing.
+- Added `#define isValidStatValue(value) (isnum(value))` to `TypeChecks.Primitives.dm`.
+- Changed `setModifier()` and `setMultiplier()` to use `isValidStatValue` instead of `isTruthyNumber`.
+
+**SVC-03 — `getService()` logged an error via `SystemLog` before `global.logger` was ready**
+- Early startup calls to `getService()` with an invalid type would silently crash or fail because `SystemLog` itself depends on the logger being initialized.
+- Fixed: guard with `if(global.logger)`, fall back to `world.log` otherwise.
+
+**MSTAT-01 — `initializeStatsWithValues()` skipped any stat with value 0**
+- `if(values["hp"])` evaluates `0` as falsy in DM. A mob initialized with 0 HP, 0 STR, etc. silently kept the default values instead.
+- Changed all 14 checks in `initializeStatsWithValues()` to `if(!isnull(values["key"]))`, which only skips keys that were not provided at all.
+
+**CRAFT-02 — `applyTagBonusToItem()` silently discarded all bonuses for legacy items**
+- Each tag branch did `if(equipment.vars["defense"]) equipment.vars["defense"] += bonus` — when the var was absent or 0, the bonus was silently dropped.
+- Added `addToItemVar(equipment, varName, amount)` helper that initializes the var to `amount` if absent, or adds to it otherwise.
+- Rewrote all branches of `applyTagBonusToItem()` to call `addToItemVar()` unconditionally.
+
+---
+
 ## Patch 8 — 2026-03-27
 
 ### del() Violations (11 fixed)
@@ -290,5 +317,5 @@ All remaining uses of `del()` on datum objects in framework and game code remove
 ---
 
 **Total bugs documented:** 96 (83 original + 10 XREF + 3 newly identified)
-**Total bugs fixed this branch:** 49
-**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 8)
+**Total bugs fixed this branch:** 54
+**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 9)

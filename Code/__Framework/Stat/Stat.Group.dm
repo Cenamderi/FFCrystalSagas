@@ -57,8 +57,9 @@ StatGroup
             currentValue.setValue(((baseValue.value * modifier.value) * multiplier.value) + addition.value)
 
         setBase(value)
+            // STAT-03 fix: was return TRUE — callers checking the return value were misled
             if(!isNumber(value))
-                return TRUE
+                return FALSE
             baseValue.setValue(value)
             updateCurrent()
             return TRUE
@@ -78,14 +79,16 @@ StatGroup
             return TRUE
         
         setModifier(value)
-            if(!isTruthyNumber(value))
+            // STAT-07 fix: was isTruthyNumber — blocked 0, making setModifier(0) impossible
+            if(!isValidStatValue(value))
                 return FALSE
             modifier.setValue(value)
             updateCurrent()
             return TRUE
         
         setMultiplier(value)
-            if(!isTruthyNumber(value))
+            // STAT-07 fix: same as setModifier — 0 is a valid multiplier
+            if(!isValidStatValue(value))
                 return FALSE
             multiplier.setValue(value)
             updateCurrent()

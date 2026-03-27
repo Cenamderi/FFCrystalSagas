@@ -332,65 +332,61 @@
 	return TRUE
 
 /**
- * Apply a specific tag bonus to an item's stats
+ * CRAFT-02 fix: unconditionally add bonus to an item var, initialising to 0 if absent.
+ * Replaces the old if(equipment.vars["x"]) pattern which silently discarded bonuses
+ * whenever the var did not exist or was 0.
+ */
+/proc/addToItemVar(obj/item/equipment, varName, amount)
+	if(isnull(equipment.vars[varName]))
+		equipment.vars[varName] = amount
+	else
+		equipment.vars[varName] += amount
+
+/**
+ * Apply a specific tag bonus to an item's stats.
+ * Uses addToItemVar() so bonuses are never silently discarded.
  */
 /proc/applyTagBonusToItem(obj/item/equipment, tagId, bonus)
 	switch(tagId)
 		// Defensive tags
 		if(CRAFT_TAG_PHYS_PROTECT)
-			if(equipment.vars["defense"])
-				equipment.vars["defense"] += bonus
+			addToItemVar(equipment, "defense", bonus)
 		if(CRAFT_TAG_MAGIC_PROTECT)
-			if(equipment.vars["magicDefense"])
-				equipment.vars["magicDefense"] += bonus
+			addToItemVar(equipment, "magicDefense", bonus)
 		if(CRAFT_TAG_EVASION)
-			if(equipment.vars["evasion"])
-				equipment.vars["evasion"] += bonus
+			addToItemVar(equipment, "evasion", bonus)
 		if(CRAFT_TAG_VITALITY)
-			if(equipment.vars["hpBonus"])
-				equipment.vars["hpBonus"] += bonus * 10
+			addToItemVar(equipment, "hpBonus", bonus * 10)
 
 		// Offensive tags
 		if(CRAFT_TAG_ATTACK)
-			if(equipment.vars["attackPower"])
-				equipment.vars["attackPower"] += bonus
-			else if(equipment.vars["damage"])
-				equipment.vars["damage"] += bonus
+			addToItemVar(equipment, "attackPower", bonus)
 		if(CRAFT_TAG_MAGIC_ATTACK)
-			if(equipment.vars["magicAttack"])
-				equipment.vars["magicAttack"] += bonus
+			addToItemVar(equipment, "magicAttack", bonus)
 		if(CRAFT_TAG_CRITICAL)
-			if(equipment.vars["critChance"])
-				equipment.vars["critChance"] += bonus
+			addToItemVar(equipment, "critChance", bonus)
 		if(CRAFT_TAG_SPEED)
-			if(equipment.vars["speedBonus"])
-				equipment.vars["speedBonus"] += bonus
+			addToItemVar(equipment, "speedBonus", bonus)
 
 		// Regen tags
 		if(CRAFT_TAG_HP_REGEN)
-			if(equipment.vars["hpRegen"])
-				equipment.vars["hpRegen"] += bonus
+			addToItemVar(equipment, "hpRegen", bonus)
 		if(CRAFT_TAG_MANA_REGEN)
-			if(equipment.vars["mpRegen"])
-				equipment.vars["mpRegen"] += bonus
+			addToItemVar(equipment, "mpRegen", bonus)
 		if(CRAFT_TAG_SP_REGEN)
-			if(equipment.vars["spRegen"])
-				equipment.vars["spRegen"] += bonus
+			addToItemVar(equipment, "spRegen", bonus)
 
 		// Status/special tags
 		if(CRAFT_TAG_STATUS_RESIST)
-			if(equipment.vars["statusResist"])
-				equipment.vars["statusResist"] += bonus
+			addToItemVar(equipment, "statusResist", bonus)
 		if(CRAFT_TAG_WILLSAVE)
-			if(equipment.vars["willsave"])
-				equipment.vars["willsave"] += bonus
+			addToItemVar(equipment, "willsave", bonus)
 
-		// Elemental tags - store as elemental affinity
+		// Elemental tags — store as elemental affinity list
 		if(CRAFT_TAG_FIRE, CRAFT_TAG_ICE, CRAFT_TAG_THUNDER, CRAFT_TAG_WATER, CRAFT_TAG_EARTH, CRAFT_TAG_WIND, CRAFT_TAG_HOLY, CRAFT_TAG_DARK)
-			if(equipment.vars["elementalAffinity"])
-				if(!islist(equipment.vars["elementalAffinity"]))
-					equipment.vars["elementalAffinity"] = list()
-				equipment.vars["elementalAffinity"][tagId] = bonus
+			if(!islist(equipment.vars["elementalAffinity"]))
+				equipment.vars["elementalAffinity"] = list()
+			equipment.vars["elementalAffinity"][tagId] = bonus
 
 /**
  * Get a formatted description of crafted bonuses

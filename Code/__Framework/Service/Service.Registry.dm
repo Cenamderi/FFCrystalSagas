@@ -20,7 +20,11 @@ ServiceRegistry
 	proc
 		getService(serviceType)
 			if(!ispath(serviceType, /Service))
-				SystemLog("GENERAL", "ERROR", "getService - serviceType is not a Service subtype: [serviceType]")
+				// SVC-03 fix: SystemLog requires global.logger which may not be ready at startup
+				if(global.logger)
+					SystemLog("GENERAL", "ERROR", "getService - serviceType is not a Service subtype: [serviceType]")
+				else
+					world.log << "ERROR: getService - serviceType is not a Service subtype: [serviceType]"
 				return null
 
 			// Check if service already exists

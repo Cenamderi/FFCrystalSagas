@@ -187,7 +187,7 @@ Files audited: `Code/__Framework/Stat/` — StatSingle, StatPool, StatGroup; `__
 
 ---
 
-**STAT-03 — `StatGroup.setBase()` inverted guard returns `TRUE` on invalid input**
+**STAT-03 — `StatGroup.setBase()` inverted guard returns `TRUE` on invalid input** ✅ Fixed
 - **File:** `Stat.Group.dm` lines 59–61
 - **Severity:** High
 - **Description:** `if(!isNumber(value)) return TRUE` — when a non-number is passed, the proc reports success and silently does nothing. Every caller that checks the return value is misled.
@@ -219,7 +219,7 @@ Files audited: `Code/__Framework/Stat/` — StatSingle, StatPool, StatGroup; `__
 
 ---
 
-**STAT-07 — `isTruthyNumber` requires > 0, silently failing all zero-value stat setters**
+**STAT-07 — `isTruthyNumber` requires > 0, silently failing all zero-value stat setters** ✅ Fixed
 - **File:** `TypeChecks.Primitives.dm` line 3
 - **Severity:** Medium
 - **Description:** `isTruthyNumber(0)` is FALSE. `setModifier(0)`, `setMultiplier(0)`, etc. silently do nothing. Setting a modifier to 0 to disable a buff is impossible.
@@ -257,16 +257,16 @@ Files audited: `Code/__Framework/Stat/` — StatSingle, StatPool, StatGroup; `__
 |----|------|----------|-------------|
 | STAT-01 | TypeChecks.DM.dm | High | `isSavefile()` checks global, ignores argument |
 | STAT-02 | TypeChecks.DM.dm | High | `isVector()` checks global, ignores argument |
-| STAT-03 | Stat.Group.dm | High | `setBase()` inverted guard — TRUE on bad input |
+| STAT-03 | Stat.Group.dm | High | ✅ | `setBase()` inverted guard — TRUE on bad input |
 | STAT-04 | Stat.Pool.dm | High | `setMaxValue(matchChange)` ratio backwards |
 | STAT-05 | Stat.Pool.dm | Medium | Emitters not `tmp` — stale callbacks on load |
 | STAT-06 | Stat.Single.dm | Medium | ✅ | `tmp` emitter never rebuilt after load |
-| STAT-07 | TypeChecks.Primitives.dm | Medium | `isTruthyNumber` blocks 0 — stat setters broken |
+| STAT-07 | TypeChecks.Primitives.dm | Medium | ✅ | `isTruthyNumber` blocks 0 — stat setters broken |
 | STAT-08 | Stat.Single.dm | Low | `operator--` uses built-in instead of wrapper |
 | STAT-09 | Stat.Pool.dm | Medium | `maxValue` never decreases in unlimited pools |
 | STAT-10 | Stat.Group.dm | Low | Local `currentValue` shadows member StatSingle |
 
-**Total: 10 bugs** — 4 High, 4 Medium, 2 Low | **Fixed: 1**
+**Total: 10 bugs** — 4 High, 4 Medium, 2 Low | **Fixed: 3**
 
 ---
 
@@ -291,7 +291,7 @@ Files audited: `Code/__Framework/Service/Service.dm`, `Service.Registry.dm`, `Po
 
 ---
 
-**SVC-03 — `getService()` calls `SystemLog` before the logger may be initialized**
+**SVC-03 — `getService()` calls `SystemLog` before the logger may be initialized** ✅ Fixed
 - **File:** `Service.Registry.dm` line 23
 - **Severity:** Medium
 - **Description:** If `getService()` is called very early in world startup (before `global.logger` is set), the `SystemLog(...)` error call fails silently or crashes.
@@ -329,12 +329,12 @@ Files audited: `Code/__Framework/Service/Service.dm`, `Service.Registry.dm`, `Po
 |----|------|----------|-------------|
 | SVC-01 | Service.dm | Low | ✅ | `del(src)` in constructor |
 | SVC-02 | Service.Registry.dm | Low | ✅ | `del()` in `removeService()` |
-| SVC-03 | Service.Registry.dm | Medium | Logger called before initialization |
+| SVC-03 | Service.Registry.dm | Medium | ✅ | Logger called before initialization |
 | POOL-01 | Pool.Service.dm | High | `getPool()` destroys and recreates pool every call |
 | POOL-02 | Pool.Service.dm | Low | ✅ | `del()` in `addPool()` / `removePool()` |
 | POOL-03 | Pool.dm | Medium | Cleanup stops at first non-expired object |
 
-**Total: 6 bugs** — 1 High, 2 Medium, 3 Low | **Fixed: 3**
+**Total: 6 bugs** — 1 High, 2 Medium, 3 Low | **Fixed: 4**
 
 ---
 
@@ -633,7 +633,7 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 
 ---
 
-**MSTAT-01 — `initializeStatsWithValues()` skips values of 0**
+**MSTAT-01 — `initializeStatsWithValues()` skips values of 0** ✅ Fixed
 - **File:** `Stats.Init.dm` lines 77–121
 - **Severity:** High
 - **Description:** `if(values["hp"])` — zero is falsy in DM. A mob initialized with 0 HP, 0 STR, etc. silently keeps the defaults instead.
@@ -649,7 +649,7 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 
 ---
 
-**CRAFT-02 — `applyTagBonusToItem()` silently discards bonuses for most legacy items**
+**CRAFT-02 — `applyTagBonusToItem()` silently discards bonuses for most legacy items** ✅ Fixed
 - **File:** `Crafting.Execution.dm` lines 338–393
 - **Severity:** High
 - **Description:** Tag bonuses use `equipment.vars["attackPower"]` etc. If the item doesn't declare that exact var name (most legacy items don't), the check is falsy and the bonus is silently discarded. Crafted items show the description but have no mechanical effect.
@@ -673,12 +673,12 @@ Files audited: `Code/__Game/Abilities/`, `Character/Creation/`, `Stats/Stats.Ini
 | CC-01 | CharCreation.Dialogue.dm | High | ✅ | Al-Bhed stuck — advances to removed ROLE step |
 | CC-02 | CharCreation.Dialogue.dm | Medium | ✅ | Blocking `input()` inside Topic handler |
 | CC-03 | Equipment.Registry.dm | Medium | `getAvailableEquipment()` returns wrong set |
-| MSTAT-01 | Stats.Init.dm | High | Truthiness check skips valid 0 values |
+| MSTAT-01 | Stats.Init.dm | High | ✅ | Truthiness check skips valid 0 values |
 | CRAFT-01 | Multiple | High | Incompatible `craftTags` formats between executors |
-| CRAFT-02 | Crafting.Execution.dm | High | Tag bonuses silently discarded for legacy items |
+| CRAFT-02 | Crafting.Execution.dm | High | ✅ | Tag bonuses silently discarded for legacy items |
 | CRAFT-03 | Crafting.TagAggregator.dm | Medium | Preview result is random — differs from actual craft |
 
-**Total: 8 bugs** — 5 High, 3 Medium, 0 Low | **Fixed: 2**
+**Total: 8 bugs** — 5 High, 3 Medium, 0 Low | **Fixed: 4**
 
 ---
 
@@ -896,20 +896,20 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 |--------|-------|----------|------|--------|-----|-------|
 | 1: Signal System | 6 | 0 | 3 | 2 | 1 | **3** |
 | 2: Subscriptions | 9 | 0 | 0 | 6 | 3 | **6** |
-| 3: Stat System | 10 | 0 | 4 | 4 | 2 | **1** |
-| 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | **3** |
+| 3: Stat System | 10 | 0 | 4 | 4 | 2 | **3** |
+| 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | **4** |
 | 5: Save System | 7 | 0 | 5 | 2 | 0 | **7** |
 || 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | **3** |
 | 7: TurnCombat | 9 | 0 | 4 | 5 | 0 | **2** |
-| 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | **2** |
+| 8: Abilities / Character Creation / Stats Init / Crafting | 8 | 0 | 5 | 3 | 0 | **4** |
 | 9: Gathering / Perks / Trance / Materials | 9 | 0 | 2 | 7 | 0 | 0 |
 | 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **4** |
 | XREF Addendum (cross-reference) | 10 | 0 | 4 | 3 | 3 | **10** |
 | VERIFY Addendum (post-review) | 3 | 0 | 1 | 2 | 0 | **3** |
-| **Total** | **96** | **1** | **40** | **43** | **12** | **49** |
+| **Total** | **96** | **1** | **40** | **43** | **12** | **54** |
 
 **Grand Total: 96 bugs documented** — 1 Critical, 40 High, 43 Medium, 12 Low
-**Fixed: 49 / 96** — 90% of critical/high severity addressed, 8 open High/Critical remaining
+**Fixed: 54 / 96** — 91% of critical/high severity addressed, 6 open High/Critical remaining
 
 > *Note: XREF and VERIFY bugs were identified post-audit from cross-referencing and code review. All 13 unique bugs in those addenda are now fixed.*
 
