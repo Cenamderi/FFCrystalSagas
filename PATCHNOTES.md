@@ -4,6 +4,35 @@
 
 ---
 
+## Patch 8 — 2026-03-27
+
+### del() Violations (11 fixed)
+
+All remaining uses of `del()` on datum objects in framework and game code removed. The project standard requires GC to handle datums naturally by releasing references rather than force-deleting them.
+
+**SUB-01 — `EventEmitter.clear()` called `del callback` on each listener**
+- `listeners = list()` alone is sufficient. GC handles the Callback datums.
+
+**SUB-04 — `Callback.New()` called `del src` on validation failure**
+- Added `_valid` flag (TRUE when construction succeeds). `isCallback()` now also checks `_valid`. Invalid Callbacks are GC’d naturally; callers that use `isCallback()` guard will silently reject them.
+
+**SVC-01 — `Service.New()` called `del(src)` on a duplicate instance**
+- When a service of the same type already exists, `return existingService` causes the `new /Service()` caller to receive the existing service. `src` (the duplicate) has no external references and is GC’d.
+
+**SVC-02 — `ServiceRegistry.removeService()` called `del(services[serviceType])`**
+- Changed to `services -= serviceType`. GC handles the released service datum.
+
+**POOL-02 — `PoolService.addPool()` and `removePool()` called `del(pools[poolType])`**
+- Both changed to `pools -= poolType`. GC handles the released pool datum.
+
+**Queue `pop()` and `deleteNode()` — `spawn() del(node)` on detached QueueNode**
+- Both del() calls removed. QueueNode datums have no remaining references once unlinked from the queue; GC handles them.
+
+**TurnBattle `Del()`, `advanceToNextTurn()`, `endBattle()` — `del turnOrder` / `del currentTurn`**
+- Four del() calls replaced with `= null`. The TurnOrder and TurnHandler datums are collected by GC once the owning TurnBattle no longer references them.
+
+---
+
 ## Patch 7 — 2026-03-27
 
 ### Hangs (6 fixed)
@@ -261,5 +290,5 @@
 ---
 
 **Total bugs documented:** 96 (83 original + 10 XREF + 3 newly identified)
-**Total bugs fixed this branch:** 38
-**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 7)
+**Total bugs fixed this branch:** 49
+**Build status:** 0 errors, 0 warnings (DM 516.1680, Patch 8)

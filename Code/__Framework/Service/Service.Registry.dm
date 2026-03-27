@@ -63,7 +63,8 @@ ServiceRegistry
 
 		removeService(serviceType)
 			if(isService(services[serviceType]))
-				del(services[serviceType])
+				// SVC-02 fix: release reference instead of del() — GC handles the datum
+				services -= serviceType
 				onServiceRemoved.notify(serviceType)
 				return TRUE
 			return FALSE

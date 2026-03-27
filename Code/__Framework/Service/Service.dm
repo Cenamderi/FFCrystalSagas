@@ -12,8 +12,8 @@ Service
 	New()
 		var/Service/existingService = serviceRegistry.getService(type)
 		if(isService(existingService))
-			spawn(1)
-				del(src)
+			// SVC-01 fix: return existing service — src has no external refs so GC
+			// handles the duplicate without needing del().
 			return existingService
 		..()
 

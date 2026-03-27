@@ -77,14 +77,9 @@
 		c.battle = null
 	combatants = null
 
-	// Clean up turn order
-	if(turnOrder)
-		del turnOrder
+	// Clean up turn order and current turn handler
+	// del() on datums violates project standard — null the refs and let GC handle them
 	turnOrder = null
-
-	// Clean up current turn
-	if(currentTurn)
-		del currentTurn
 	currentTurn = null
 
 	// Clean up emitters
@@ -188,9 +183,7 @@
 
 /// Advance to the next combatant's turn (called by TurnHandler when turn ends)
 /datum/TurnBattle/proc/advanceToNextTurn()
-	// Clean up current turn handler
-	if(currentTurn)
-		del currentTurn
+	// Release current turn handler — no del() (project standard); GC handles it
 	currentTurn = null
 
 	// Check win/loss conditions
@@ -232,9 +225,7 @@
 	state = BATTLE_STATE_ENDED
 	outcome = battleOutcome
 
-	// Clean up current turn
-	if(currentTurn)
-		del currentTurn
+	// Release current turn handler — no del() (project standard); GC handles it
 	currentTurn = null
 
 	// Clear all temporary status effects

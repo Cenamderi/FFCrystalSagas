@@ -47,8 +47,8 @@ EventEmitter
 			listeners -= callback
 		
 		clear()
-			for(var/Callback/callback in listeners)
-				del callback
+			// SUB-01 fix: was del callback — violates no-del standard for datums.
+			// Nulling the list releases all references; GC handles the Callback datums.
 			listeners = list()
 
 		notify()

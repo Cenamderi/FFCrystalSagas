@@ -101,8 +101,7 @@ Queue
 			isLocked = FALSE
 			onPop?.notify(value)
 
-			// delete the node holding the value
-			spawn() del(node)
+			// Node is detached from head/tail — GC handles it, no del() needed
 			return value
   
 		moveHeadForward()
@@ -170,9 +169,8 @@ Queue
 			else
 				setTail(backward)
 
-			// Decrease count and delete the node
+			// Decrease count; node is detached — GC handles it, no del() needed
 			count--
-			spawn() del(node)
 
 			// Unlock the queue
 			isLocked = FALSE

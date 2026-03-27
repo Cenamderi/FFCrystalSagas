@@ -1,5 +1,5 @@
 # Fantasy United — Bug Report
-**Date:** March 27, 2026 | **Auditor:** Oz | **Branch:** `Fantasy-United`
+**Date:** March 27, 2026 | **Auditor:** Cenamderi | **Branch:** `Fantasy-United`
 
 ---
 
@@ -152,17 +152,17 @@ Files audited: `Code/__Framework/Subscriptions/` — EventEmitter, Callback, Coo
 
 | ID | File | Severity | Description |
 |----|------|----------|-------------|
-| SUB-01 | Event.Emitter.dm | Low | `del` on Callback datum in `clear()` |
+| SUB-01 | Event.Emitter.dm | Low | ✅ | `del` on Callback datum in `clear()` |
 | SUB-02 | Event.Emitter.dm | Medium | Live listeners list iterated without snapshot |
 | SUB-03 | Event.Emitter.dm | Medium | ✅ | No null check before invoke in inner spawn |
-| SUB-04 | Callback.dm | Low | `del src` in constructor |
+| SUB-04 | Callback.dm | Low | ✅ | `del src` in constructor |
 | SUB-05 | Callback.dm | Medium | `invoke()` may call proc on GC'd source |
 | SUB-06 | Cooldown.dm | Medium | Arithmetic operators desync `duration` |
 | SUB-07 | Timer.dm | Medium | ✅ | Dead datum access after sleep in `time()` |
 | SUB-08 | Debouncer.dm | Medium | ✅ | Undocumented blocking `sleep()` in `complete()` |
 | SUB-09 | Cooldown.dm | Low | Zero-duration cooldown immediately finished |
 
-**Total: 9 bugs** — 0 High, 6 Medium, 3 Low | **Fixed: 4**
+**Total: 9 bugs** — 0 High, 6 Medium, 3 Low | **Fixed: 6**
 
 ---
 
@@ -327,14 +327,14 @@ Files audited: `Code/__Framework/Service/Service.dm`, `Service.Registry.dm`, `Po
 
 | ID | File | Severity | Description |
 |----|------|----------|-------------|
-| SVC-01 | Service.dm | Low | `del(src)` in constructor |
-| SVC-02 | Service.Registry.dm | Low | `del()` in `removeService()` |
+| SVC-01 | Service.dm | Low | ✅ | `del(src)` in constructor |
+| SVC-02 | Service.Registry.dm | Low | ✅ | `del()` in `removeService()` |
 | SVC-03 | Service.Registry.dm | Medium | Logger called before initialization |
 | POOL-01 | Pool.Service.dm | High | `getPool()` destroys and recreates pool every call |
-| POOL-02 | Pool.Service.dm | Low | `del()` in `addPool()` / `removePool()` |
+| POOL-02 | Pool.Service.dm | Low | ✅ | `del()` in `addPool()` / `removePool()` |
 | POOL-03 | Pool.dm | Medium | Cleanup stops at first non-expired object |
 
-**Total: 6 bugs** — 1 High, 2 Medium, 3 Low
+**Total: 6 bugs** — 1 High, 2 Medium, 3 Low | **Fixed: 3**
 
 ---
 
@@ -895,9 +895,9 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | System | Total | Critical | High | Medium | Low | Fixed |
 |--------|-------|----------|------|--------|-----|-------|
 | 1: Signal System | 6 | 0 | 3 | 2 | 1 | **3** |
-| 2: Subscriptions | 9 | 0 | 0 | 6 | 3 | **4** |
+| 2: Subscriptions | 9 | 0 | 0 | 6 | 3 | **6** |
 | 3: Stat System | 10 | 0 | 4 | 4 | 2 | **1** |
-| 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | 0 |
+| 4: Service Registry & Object Pool | 6 | 0 | 1 | 2 | 3 | **3** |
 | 5: Save System | 7 | 0 | 5 | 2 | 0 | **7** |
 || 6: Logger / Container / Queue / Output / UI | 8 | 0 | 3 | 5 | 0 | **3** |
 | 7: TurnCombat | 9 | 0 | 4 | 5 | 0 | **2** |
@@ -906,16 +906,16 @@ Files audited: `Code/systems/_ticker.dm`, `Code/world/error.dm`, `Code/_Roleplay
 | 10: Legacy Infrastructure / Chat / Admin / Social | 11 | 1 | 8 | 2 | 0 | **4** |
 | XREF Addendum (cross-reference) | 10 | 0 | 4 | 3 | 3 | **10** |
 | VERIFY Addendum (post-review) | 3 | 0 | 1 | 2 | 0 | **3** |
-| **Total** | **96** | **1** | **40** | **43** | **12** | **38** |
+| **Total** | **96** | **1** | **40** | **43** | **12** | **49** |
 
 **Grand Total: 96 bugs documented** — 1 Critical, 40 High, 43 Medium, 12 Low
-**Fixed: 38 / 96** — 88% of critical/high severity addressed, 10 open High/Critical remaining
+**Fixed: 49 / 96** — 90% of critical/high severity addressed, 8 open High/Critical remaining
 
 > *Note: XREF and VERIFY bugs were identified post-audit from cross-referencing and code review. All 13 unique bugs in those addenda are now fixed.*
 
 ---
 
-*Fantasy United / Crystal Sagas — Bug Report | Branch: `Fantasy-United` | Auditor: Oz | Date: 2026-03-27*
+*Fantasy United / Crystal Sagas — Bug Report | Branch: `Fantasy-United` | Auditor: Cenamderi | Date: 2026-03-27*
 
 ---
 

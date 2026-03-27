@@ -4,6 +4,8 @@ Callback
 		procName
 		datum/source
 		procPath
+		// SUB-04 fix: validity flag replaces del src in constructor
+		_valid = FALSE
 
 	New(procName, datum/source, procPath)
 		..()
@@ -11,10 +13,11 @@ Callback
 		if(istext(procName) && isValidType)
 			src.procName = procName
 			src.source = source
+			_valid = TRUE
 		else if(ispath(procPath))
 			src.procPath = procPath
-		else
-			del src
+			_valid = TRUE
+		// No del src — invalid Callback is GC’d; isCallback() rejects it via _valid
 
 	proc
 		invoke()
@@ -31,5 +34,6 @@ proc
 		return new /Callback(procName, source, procPath)
 
 	isCallback(Callback/cb)
-		return istype(cb, /Callback)
+		// SUB-04: also require _valid so invalid Callbacks are rejected everywhere
+		return istype(cb, /Callback) && cb._valid
 
